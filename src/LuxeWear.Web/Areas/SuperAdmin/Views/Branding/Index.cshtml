@@ -1,0 +1,300 @@
+@model BrandingSettingsDto
+@using LuxeWear.Application.DTOs.Cms
+@{
+    ViewData["Title"] = "Brand Identity";
+    var previewLogo = string.IsNullOrWhiteSpace(Model.LogoUrl) ? null : Model.LogoUrl;
+    var previewFavicon = string.IsNullOrWhiteSpace(Model.FaviconUrl) ? Model.SymbolUrl : Model.FaviconUrl;
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Brand Identity</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Branding</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        <form asp-action="ResetDefaults" method="post" onsubmit="return confirm('Reset branding to Vastravilla defaults?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="admin-btn admin-btn-outline">Reset to defaults</button>
+        </form>
+        <a href="/" target="_blank" rel="noopener" class="admin-btn admin-btn-outline"><i class="bi bi-box-arrow-up-right"></i> View storefront</a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="admin-alert admin-alert-success admin-mb-3"><i class="bi bi-check-circle"></i><div>@ok</div></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="admin-alert admin-alert-danger admin-mb-3"><i class="bi bi-exclamation-triangle"></i><div>@err</div></div>
+}
+
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-palette"></i>
+    <div>Configure brand name, logo, favicon, and colors. Upload images/SVG files or paste SVG code. Changes apply site-wide after save (header, footer, browser tab, PWA manifest).</div>
+</div>
+
+<form method="post" asp-action="Index" enctype="multipart/form-data" id="brandingForm">
+    @Html.AntiForgeryToken()
+    <div class="admin-split">
+        <div class="admin-split__main">
+            <div class="admin-card admin-mb-3">
+                <div class="admin-card-header"><h3 class="admin-card-title">Brand name &amp; copy</h3></div>
+                <div class="admin-card-body">
+                    <div class="admin-form-row">
+                        <div class="admin-form-group admin-form-group--wide">
+                            <label class="admin-form-label" asp-for="StoreName">Brand / store name</label>
+                            <input class="admin-form-control" asp-for="StoreName" required id="brandingStoreName" placeholder="वस्त्रvilla" />
+                            <small class="admin-text-muted">Shown in header, footer, page titles, and PWA.</small>
+                        </div>
+                        <div class="admin-form-group admin-form-group--wide">
+                            <label class="admin-form-label" asp-for="Tagline">Tagline</label>
+                            <input class="admin-form-control" asp-for="Tagline" id="brandingTagline" placeholder="Fashion that flows with you" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="HeaderDisplay">Header display</label>
+                            <select class="admin-form-control admin-form-select" asp-for="HeaderDisplay" id="brandingHeaderDisplay">
+                                <option value="text">Text only</option>
+                                <option value="logo">Logo only</option>
+                                <option value="both">Logo + text</option>
+                            </select>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="LogoHeight">Logo height (px)</label>
+                            <input class="admin-form-control" asp-for="LogoHeight" type="number" min="20" max="120" id="brandingLogoHeight" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="ThemeColor">Theme color</label>
+                            <input class="admin-form-control" asp-for="ThemeColor" type="color" id="brandingThemeColor" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="BackgroundColor">Background color</label>
+                            <input class="admin-form-control" asp-for="BackgroundColor" type="color" id="brandingBgColor" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card admin-mb-3">
+                <div class="admin-card-header"><h3 class="admin-card-title">Brand colors</h3></div>
+                <div class="admin-card-body">
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="LogoColor">Logo color</label>
+                            <input class="admin-form-control" asp-for="LogoColor" type="color" id="brandingLogoColor" />
+                            <small class="admin-text-muted">Recolors SVG / flat logos in the header.</small>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="BrandNameColor">Brand name color</label>
+                            <input class="admin-form-control" asp-for="BrandNameColor" type="color" id="brandingNameColor" />
+                            <small class="admin-text-muted">Header, drawer, and footer brand text.</small>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="ApplyLogoTint">Apply logo tint</label>
+                            <select class="admin-form-control admin-form-select" asp-for="ApplyLogoTint" id="brandingApplyTint">
+                                <option value="true">Yes — recolor logo</option>
+                                <option value="false">No — keep original colors</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <partial name="_BrandingAsset" view-data='new ViewDataDictionary(ViewData) { { "AssetTitle", "Primary logo (light backgrounds)" }, { "UrlField", "LogoUrl" }, { "FileName", "logoFile" }, { "SvgField", "logoSvgCode" }, { "CurrentUrl", Model.LogoUrl }, { "UrlValue", Model.LogoUrl } }' />
+            <partial name="_BrandingAsset" view-data='new ViewDataDictionary(ViewData) { { "AssetTitle", "Logo — dark mode (optional)" }, { "UrlField", "LogoDarkUrl" }, { "FileName", "logoDarkFile" }, { "SvgField", "logoDarkSvgCode" }, { "CurrentUrl", Model.LogoDarkUrl }, { "UrlValue", Model.LogoDarkUrl } }' />
+            <partial name="_BrandingAsset" view-data='new ViewDataDictionary(ViewData) { { "AssetTitle", "Symbol / monogram" }, { "UrlField", "SymbolUrl" }, { "FileName", "symbolFile" }, { "SvgField", "symbolSvgCode" }, { "CurrentUrl", Model.SymbolUrl }, { "UrlValue", Model.SymbolUrl } }' />
+            <partial name="_BrandingAsset" view-data='new ViewDataDictionary(ViewData) { { "AssetTitle", "Favicon (browser tab)" }, { "UrlField", "FaviconUrl" }, { "FileName", "faviconFile" }, { "SvgField", "faviconSvgCode" }, { "CurrentUrl", Model.FaviconUrl }, { "UrlValue", Model.FaviconUrl } }' />
+            <partial name="_BrandingAsset" view-data='new ViewDataDictionary(ViewData) { { "AssetTitle", "Apple touch icon" }, { "UrlField", "AppleTouchIconUrl" }, { "FileName", "appleTouchIconFile" }, { "CurrentUrl", Model.AppleTouchIconUrl }, { "UrlValue", Model.AppleTouchIconUrl } }' />
+
+            <div class="admin-card">
+                <div class="admin-card-body">
+                    <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-save"></i> Save branding</button>
+                </div>
+            </div>
+        </div>
+
+        <aside class="admin-split__aside">
+            <div class="admin-card admin-mb-3">
+                <div class="admin-card-header"><h3 class="admin-card-title">Live preview</h3></div>
+                <div class="admin-card-body">
+                    <div class="branding-preview-header" id="brandingPreviewHeader">
+                        <div class="branding-preview-bar" id="brandingPreviewBar">
+                            <div class="branding-preview-brand" id="brandingPreviewBrand"
+                                 style="--preview-logo-color: @Model.LogoColor; --preview-name-color: @Model.BrandNameColor">
+                                @if (!string.IsNullOrWhiteSpace(previewLogo) && Model.HeaderDisplay is "logo" or "both")
+                                {
+                                    if (Model.ApplyLogoTint)
+                                    {
+                                        <span class="branding-preview-logo branding-preview-logo--tinted"
+                                              id="brandingPreviewLogo"
+                                              style="height:@(Model.LogoHeight)px; --preview-logo-mask: url('@previewLogo')"></span>
+                                    }
+                                    else
+                                    {
+                                        <img src="@previewLogo" alt="" class="branding-preview-logo" style="height:@(Model.LogoHeight)px" id="brandingPreviewLogo" />
+                                    }
+                                }
+                                @if (Model.HeaderDisplay is "text" or "both")
+                                {
+                                    <span id="brandingPreviewText" style="color:@Model.BrandNameColor">@Model.StoreName</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="branding-preview-tab admin-mt-3">
+                        <span class="admin-text-muted">Browser tab</span>
+                        <div class="branding-preview-favicon-row">
+                            @if (!string.IsNullOrWhiteSpace(previewFavicon))
+                            {
+                                <img src="@previewFavicon" alt="" width="16" height="16" id="brandingPreviewFavicon" />
+                            }
+                            <span id="brandingPreviewTabTitle">@Model.StoreName</span>
+                        </div>
+                    </div>
+                    <div class="branding-preview-footer admin-mt-3">
+                        <strong id="brandingPreviewFooterName">@Model.StoreName</strong>
+                        <p class="admin-text-muted admin-mb-0" id="brandingPreviewFooterTag">@Model.Tagline</p>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header"><h3 class="admin-card-title">Where it applies</h3></div>
+                <div class="admin-card-body">
+                    <ul class="admin-text-muted" style="margin:0;padding-left:1.1rem;line-height:1.7">
+                        <li>Storefront header &amp; mobile drawer</li>
+                        <li>Logo tint &amp; brand name color</li>
+                        <li>Footer brand + tagline</li>
+                        <li>Browser favicon &amp; theme color</li>
+                        <li>PWA manifest (<code>/site.webmanifest</code>)</li>
+                        <li>SEO site name (synced on save)</li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+    </div>
+</form>
+
+<style>
+.branding-preview-header { border:1px solid var(--admin-border); border-radius:8px; overflow:hidden; background:#faf8f5; }
+.branding-preview-bar { padding:1rem 1.25rem; display:flex; align-items:center; justify-content:center; min-height:56px; }
+.branding-preview-brand { display:flex; align-items:center; gap:0.65rem; font-weight:600; letter-spacing:0.04em; font-size:1.1rem; color: var(--preview-name-color, inherit); }
+.branding-preview-logo { width:auto; display:block; }
+.branding-preview-logo--tinted {
+  display:inline-block;
+  width: calc(var(--h, 36px) * 4.2);
+  max-width: 14rem;
+  height: var(--h, 36px);
+  background-color: var(--preview-logo-color, #0A0A0A);
+  -webkit-mask: var(--preview-logo-mask) left center / contain no-repeat;
+  mask: var(--preview-logo-mask) left center / contain no-repeat;
+}
+.branding-preview-favicon-row { display:flex; align-items:center; gap:0.5rem; margin-top:0.35rem; padding:0.5rem 0.75rem; background:var(--admin-surface-2,#f3f4f6); border-radius:6px; font-size:0.875rem; }
+.branding-preview-footer { padding-top:0.75rem; border-top:1px solid var(--admin-border); }
+.branding-preview-footer strong { color: var(--preview-name-color, inherit); }
+</style>
+
+<script>
+(() => {
+  const storeName = document.getElementById('brandingStoreName');
+  const tagline = document.getElementById('brandingTagline');
+  const headerDisplay = document.getElementById('brandingHeaderDisplay');
+  const logoHeight = document.getElementById('brandingLogoHeight');
+  const logoUrl = document.getElementById('LogoUrl');
+  const faviconUrl = document.getElementById('FaviconUrl');
+  const symbolUrl = document.getElementById('SymbolUrl');
+  const logoColor = document.getElementById('brandingLogoColor');
+  const nameColor = document.getElementById('brandingNameColor');
+  const applyTint = document.getElementById('brandingApplyTint');
+
+  const previewBrand = document.getElementById('brandingPreviewBrand');
+  const previewText = document.getElementById('brandingPreviewText');
+  const previewFavicon = document.getElementById('brandingPreviewFavicon');
+  const previewTab = document.getElementById('brandingPreviewTabTitle');
+  const previewFooterName = document.getElementById('brandingPreviewFooterName');
+  const previewFooterTag = document.getElementById('brandingPreviewFooterTag');
+  const previewFooter = document.querySelector('.branding-preview-footer');
+
+  const ensureLogoEl = (tint, logo, h) => {
+    let el = document.getElementById('brandingPreviewLogo');
+    const needTint = tint && logo;
+    const isTinted = el?.classList.contains('branding-preview-logo--tinted');
+    if (el && needTint !== isTinted) {
+      el.remove();
+      el = null;
+    }
+    if ((headerDisplay?.value === 'logo' || headerDisplay?.value === 'both') && logo) {
+      if (!el) {
+        if (needTint) {
+          el = document.createElement('span');
+          el.className = 'branding-preview-logo branding-preview-logo--tinted';
+        } else {
+          el = document.createElement('img');
+          el.className = 'branding-preview-logo';
+          el.alt = '';
+        }
+        el.id = 'brandingPreviewLogo';
+        previewBrand?.prepend(el);
+      }
+      el.style.setProperty('--h', h + 'px');
+      el.style.height = h + 'px';
+      el.style.display = '';
+      if (needTint) {
+        el.style.setProperty('--preview-logo-mask', `url("${logo.replace(/"/g, '%22')}")`);
+      } else if (el.tagName === 'IMG') {
+        el.src = logo;
+      }
+    } else if (el) {
+      el.style.display = 'none';
+    }
+  };
+
+  const syncPreview = () => {
+    const name = (storeName?.value || '').trim() || 'Brand';
+    const mode = headerDisplay?.value || 'text';
+    const h = Math.min(120, Math.max(20, parseInt(logoHeight?.value, 10) || 36));
+    const logo = (logoUrl?.value || '').trim();
+    const fav = (faviconUrl?.value || symbolUrl?.value || '').trim();
+    const lc = logoColor?.value || '#0A0A0A';
+    const nc = nameColor?.value || '#0A0A0A';
+    const tint = (applyTint?.value || 'true') === 'true';
+
+    if (previewBrand) {
+      previewBrand.style.setProperty('--preview-logo-color', lc);
+      previewBrand.style.setProperty('--preview-name-color', nc);
+    }
+    if (previewFooter) previewFooter.style.setProperty('--preview-name-color', nc);
+
+    if (previewText) {
+      previewText.textContent = name;
+      previewText.style.color = nc;
+      previewText.style.display = (mode === 'text' || mode === 'both') ? '' : 'none';
+    }
+    ensureLogoEl(tint, logo, h);
+    if (previewFavicon && fav) previewFavicon.src = fav;
+    if (previewTab) previewTab.textContent = name;
+    if (previewFooterName) {
+      previewFooterName.textContent = name;
+      previewFooterName.style.color = nc;
+    }
+    if (previewFooterTag) previewFooterTag.textContent = (tagline?.value || '').trim();
+  };
+
+  [storeName, tagline, headerDisplay, logoHeight, logoUrl, faviconUrl, symbolUrl, logoColor, nameColor, applyTint]
+    .forEach(el => {
+      el?.addEventListener('input', syncPreview);
+      el?.addEventListener('change', syncPreview);
+    });
+
+  document.querySelectorAll('.branding-svg-input').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const blob = new Blob([ta.value], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const card = ta.closest('.branding-asset-card');
+      const urlInput = card?.querySelector('.branding-url-input');
+      if (urlInput) { urlInput.value = url; syncPreview(); }
+    });
+  });
+
+  syncPreview();
+})();
+</script>

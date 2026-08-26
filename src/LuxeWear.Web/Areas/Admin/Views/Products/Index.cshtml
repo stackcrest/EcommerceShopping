@@ -1,0 +1,228 @@
+@model PagedResult<ProductListDto>
+@{
+    ViewData["Title"] = "Products";
+    var search = ViewBag.Search as string ?? "";
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Products</h2>
+        <div class="admin-breadcrumb">
+            <a href="/Admin">Home</a>
+            <span>/</span>
+            <span>Products</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a href="/Admin/Products/Import" class="admin-btn admin-btn-outline">
+            <i class="bi bi-upload"></i> Import
+        </a>
+        <a href="/Admin/Products/Export" class="admin-btn admin-btn-outline">
+            <i class="bi bi-download"></i> Export
+        </a>
+        <a href="/Admin/Products/Create" class="admin-btn admin-btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Product
+        </a>
+    </div>
+</div>
+
+<!-- Filters Card -->
+<div class="admin-card">
+    <div class="admin-filters">
+        <form method="get" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap;flex:1">
+            <div style="position:relative;flex:1;min-width:200px;max-width:300px;">
+                <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--admin-text-muted)"></i>
+                <input name="search" value="@search" placeholder="Search by name or SKU..." class="admin-form-control" style="padding-left:36px" />
+            </div>
+            <select name="category" class="admin-form-control admin-form-select" style="width:auto;min-width:150px">
+                <option value="">All Categories</option>
+            </select>
+            <select name="brand" class="admin-form-control admin-form-select" style="width:auto;min-width:150px">
+                <option value="">All Brands</option>
+            </select>
+            <select name="status" class="admin-form-control admin-form-select" style="width:auto;min-width:130px">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="lowstock">Low Stock</option>
+            </select>
+            <button type="submit" class="admin-btn admin-btn-primary">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+            @if (!string.IsNullOrEmpty(search))
+            {
+                <a href="/Admin/Products" class="admin-btn admin-btn-outline">
+                    <i class="bi bi-x-lg"></i> Clear
+                </a>
+            }
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th style="width:40px">
+                        <input type="checkbox" id="selectAll" />
+                    </th>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Brand</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th style="width:120px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model?.Items != null && Model.Items.Any())
+                {
+                    foreach (var p in Model.Items)
+                    {
+                        var stockClass = p.StockQuantity <= 5 ? "danger" : (p.StockQuantity <= 20 ? "warning" : "success");
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="product-check" value="@p.Id" />
+                            </td>
+                            <td>
+                                <div class="admin-product-thumb">
+                                    @if (!string.IsNullOrEmpty(p.PrimaryImageUrl))
+                                    {
+                                        <img src="@p.PrimaryImageUrl" alt="@p.Name" />
+                                    }
+                                    else
+                                    {
+                                        <div style="width:48px;height:48px;border-radius:8px;background:#f8f9fa;display:flex;align-items:center;justify-content:center">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    }
+                                    <div class="admin-product-thumb-info">
+                                        <div class="admin-product-thumb-name">@p.Name</div>
+                                        <div class="admin-product-thumb-sku">ID: @p.Id.ToString().Substring(0, 8)...</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <code style="background:#f8f9fa;padding:2px 6px;border-radius:4px;font-size:0.85rem">@p.Sku</code>
+                            </td>
+                            <td>@(p.BrandName ?? "—")</td>
+                            <td>
+                                @if (p.SalePrice.HasValue && p.SalePrice < p.BasePrice)
+                                {
+                                    var discountPct = Math.Round((1 - p.SalePrice.Value / p.BasePrice) * 100);
+                                    <div>
+                                        <span class="admin-fw-bold">₹@p.EffectivePrice.ToString("N0")</span>
+                                        <br />
+                                        <small class="admin-text-muted" style="text-decoration:line-through">₹@p.BasePrice.ToString("N0")</small>
+                                        <span class="admin-badge danger" style="margin-left:4px">-@discountPct%</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="admin-fw-bold">₹@p.BasePrice.ToString("N0")</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="admin-badge @stockClass">
+                                    @p.StockQuantity units
+                                </span>
+                                @if (p.StockQuantity <= 5)
+                                {
+                                    <br /><small class="admin-text-danger">Low stock!</small>
+                                }
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1" style="flex-wrap:wrap">
+                                    @if (p.IsFeatured)
+                                    {
+                                        <span class="admin-badge primary">Featured</span>
+                                    }
+                                    @if (p.IsNewArrival)
+                                    {
+                                        <span class="admin-badge info">New</span>
+                                    }
+                                    @if (p.IsOnSale)
+                                    {
+                                        <span class="admin-badge warning">Sale</span>
+                                    }
+                                    @if (!p.IsFeatured && !p.IsNewArrival && !p.IsOnSale)
+                                    {
+                                        <span class="admin-badge secondary">Standard</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a href="/Admin/Products/Edit/@p.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="/Shop/Details/@p.Slug" target="_blank" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@p.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this product?');" style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8">
+                            <div class="admin-empty">
+                                <i class="bi bi-box-seam"></i>
+                                <h3>No products found</h3>
+                                <p>@(string.IsNullOrEmpty(search) ? "Start by adding your first product." : "Try adjusting your search or filters.")</p>
+                                <a href="/Admin/Products/Create" class="admin-btn admin-btn-primary">
+                                    <i class="bi bi-plus-lg"></i> Add Product
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model is { TotalPages: > 1 })
+    {
+        <div class="admin-pagination">
+            <div class="admin-pagination-info">
+                Showing @((Model.Page - 1) * Model.PageSize + 1) to @Math.Min(Model.Page * Model.PageSize, Model.TotalCount) of @Model.TotalCount products
+            </div>
+            <div class="admin-pagination-nav">
+                @if (Model.Page > 1)
+                {
+                    <a href="/Admin/Products?page=@(Model.Page - 1)&search=@search">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                }
+                @for (int i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+                {
+                    if (i == Model.Page)
+                    {
+                        <span class="active">@i</span>
+                    }
+                    else
+                    {
+                        <a href="/Admin/Products?page=@i&search=@search">@i</a>
+                    }
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a href="/Admin/Products?page=@(Model.Page + 1)&search=@search">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

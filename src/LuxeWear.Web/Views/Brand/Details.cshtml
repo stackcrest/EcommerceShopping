@@ -1,0 +1,21 @@
+@model BrandDto
+@{
+    ViewData["Title"] = Model.Name;
+    var products = ViewBag.Products as PagedResult<ProductListDto>;
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Brand</span>
+    <h1>@Model.Name</h1>
+    <p>@Model.Description</p>
+</section>
+<section class="lw-section" style="padding-top:0">
+    <div class="lw-product-grid">
+        @if (products?.Items != null)
+        {
+            foreach (var p in products.Items)
+            {
+                <partial name="_ProductCard" model="p" />
+            }
+        }
+    </div>
+</section>

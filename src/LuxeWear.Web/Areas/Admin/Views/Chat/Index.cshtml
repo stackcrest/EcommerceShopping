@@ -1,0 +1,71 @@
+@model IReadOnlyList<ChatRoomDto>
+@{
+    ViewData["Title"] = "Live Chat";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Live Chat</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Live Chat</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Last Message</th>
+                    <th>Unread</th>
+                    <th style="width:80px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var room in Model)
+                    {
+                        <tr>
+                            <td class="admin-fw-bold">@(room.Subject ?? "Support")</td>
+                            <td><small>@(room.UserId.Length > 16 ? room.UserId[..16] + "…" : room.UserId)</small></td>
+                            <td><span class="admin-badge @(room.Status == "Open" ? "success" : "secondary")">@room.Status</span></td>
+                            <td>@(room.LastMessageAt?.ToLocalTime().ToString("MMM dd, HH:mm") ?? "—")</td>
+                            <td>
+                                @if (room.UnreadCount > 0)
+                                {
+                                    <span class="admin-badge danger">@room.UnreadCount</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-text-muted">0</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@room.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon"><i class="bi bi-chat"></i></a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="admin-empty">
+                                <i class="bi bi-chat-dots"></i>
+                                <h3>No chat rooms</h3>
+                                <p>Customer support conversations will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

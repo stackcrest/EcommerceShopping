@@ -1,0 +1,40 @@
+@model PromotionDto
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Create Promotion" : "Edit Promotion";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@ViewData["Title"]</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><a asp-action="Index">Promotions</a><span>/</span><span>Form</span></div>
+    </div>
+</div>
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <div class="admin-form-row">
+                <div class="admin-form-group"><label class="admin-form-label">Title</label><input class="admin-form-control" asp-for="Title" required /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Slug</label><input class="admin-form-control" asp-for="Slug" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Type</label><input class="admin-form-control" asp-for="Type" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Image URL</label><input class="admin-form-control" asp-for="ImageUrl" /></div>
+                <div class="admin-form-group" style="flex:2"><label class="admin-form-label">Description</label><textarea class="admin-form-control" asp-for="Description" rows="3"></textarea></div>
+                <div class="admin-form-group"><label class="admin-form-label">Start</label><input class="admin-form-control" asp-for="StartDate" type="date" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">End</label><input class="admin-form-control" asp-for="EndDate" type="date" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Discount %</label><input class="admin-form-control" asp-for="DiscountPercentage" type="number" step="0.01" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Display Order</label><input class="admin-form-control" asp-for="DisplayOrder" type="number" /></div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Active</label>
+                    <select class="admin-form-control admin-form-select" asp-for="IsActive">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+        </div>
+    </div>
+</form>

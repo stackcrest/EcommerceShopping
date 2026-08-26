@@ -1,0 +1,14 @@
+@model LuxeWear.Web.ViewComponents.AnnouncementBarModel
+@{
+    var style = $"background:{Model.BackgroundColor};color:{Model.TextColor}";
+}
+<div class="lw-announcement" role="status" style="@style">
+    @if (!string.IsNullOrWhiteSpace(Model.LinkUrl))
+    {
+        <a href="@Model.LinkUrl" style="color:inherit;text-decoration:underline">@Model.Message</a>
+    }
+    else
+    {
+        @Model.Message
+    }
+</div>

@@ -1,0 +1,14 @@
+@model IReadOnlyList<BrandDto>
+@{
+    ViewData["Title"] = "Brands";
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Labels</span>
+    <h1>Brands</h1>
+    <div class="lw-brand-grid" style="margin-top:2rem">
+        @foreach (var brand in Model)
+        {
+            <a class="lw-brand-tile" asp-action="Details" asp-route-slug="@brand.Slug">@brand.Name</a>
+        }
+    </div>
+</section>

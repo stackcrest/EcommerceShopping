@@ -1,0 +1,152 @@
+@model MenuDto
+@{
+    ViewData["Title"] = "Edit Menu";
+    var flat = new List<MenuItemDto>();
+    void Flatten(IEnumerable<MenuItemDto> items)
+    {
+        foreach (var item in items)
+        {
+            flat.Add(item);
+            if (item.Children.Any()) Flatten(item.Children);
+        }
+    }
+    Flatten(Model.Items ?? new List<MenuItemDto>());
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Edit Menu</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a><span>/</span>
+            <a asp-action="Index">CMS</a><span>/</span>
+            <span>@Model.Name</span>
+        </div>
+    </div>
+    <a asp-action="Index" class="admin-btn admin-btn-outline"><i class="bi bi-arrow-left"></i> Back to CMS</a>
+</div>
+
+<form asp-action="EditMenu" asp-route-id="@Model.Id" method="post" id="editMenuForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="admin-card admin-mb-3">
+        <div class="admin-card-header"><h3 class="admin-card-title">Menu details</h3></div>
+        <div class="admin-card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="admin-form-label">Name</label>
+                    <input asp-for="Name" class="admin-form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Location" class="admin-form-label">Location</label>
+                    <select asp-for="Location" class="admin-form-control admin-form-select">
+                        <option value="Header">Header</option>
+                        <option value="Footer">Footer</option>
+                        <option value="Mobile">Mobile</option>
+                    </select>
+                </div>
+                <div class="col-md-2 admin-d-flex" style="align-items:flex-end;padding-bottom:0.35rem">
+                    <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+                        <input asp-for="IsActive" type="checkbox" /> Active
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3 class="admin-card-title">Menu items</h3>
+            <button type="button" class="admin-btn admin-btn-sm admin-btn-outline" id="addMenuItem">
+                <i class="bi bi-plus-lg"></i> Add item
+            </button>
+        </div>
+        <div class="admin-table-wrapper">
+            <table class="admin-table" id="menuItemsTable">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>URL</th>
+                        <th style="width:110px">Order</th>
+                        <th style="width:110px">New tab</th>
+                        <th style="width:70px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @{ var i = 0; }
+                @foreach (var item in flat)
+                {
+                    <tr>
+                        <td>
+                            <input type="hidden" name="Items[@i].Id" value="@item.Id" />
+                            <input type="hidden" name="Items[@i].MenuId" value="@Model.Id" />
+                            <input class="admin-form-control" name="Items[@i].Title" value="@item.Title" required />
+                        </td>
+                        <td><input class="admin-form-control" name="Items[@i].Url" value="@item.Url" placeholder="/shop" /></td>
+                        <td><input class="admin-form-control" name="Items[@i].DisplayOrder" value="@item.DisplayOrder" type="number" /></td>
+                        <td>
+                            <select class="admin-form-control admin-form-select" name="Items[@i].OpenInNewTab">
+                                <option value="false" selected="@(!item.OpenInNewTab)">No</option>
+                                <option value="true" selected="@(item.OpenInNewTab)">Yes</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button type="button" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon js-remove-item" title="Remove">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    i++;
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-save"></i> Save menu</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+        </div>
+    </div>
+</form>
+
+<script>
+(() => {
+  const tbody = document.querySelector('#menuItemsTable tbody');
+  const addBtn = document.getElementById('addMenuItem');
+  const menuId = '@Model.Id';
+
+  function reindex() {
+    Array.from(tbody.querySelectorAll('tr')).forEach((row, idx) => {
+      row.querySelectorAll('input, select').forEach(el => {
+        const name = el.getAttribute('name');
+        if (!name) return;
+        el.setAttribute('name', name.replace(/Items\[\d+]/, 'Items[' + idx + ']'));
+      });
+    });
+  }
+
+  function addRow() {
+    const idx = tbody.querySelectorAll('tr').length;
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' +
+        '<input type="hidden" name="Items[' + idx + '].Id" value="00000000-0000-0000-0000-000000000000" />' +
+        '<input type="hidden" name="Items[' + idx + '].MenuId" value="' + menuId + '" />' +
+        '<input class="admin-form-control" name="Items[' + idx + '].Title" value="" required placeholder="Link title" />' +
+      '</td>' +
+      '<td><input class="admin-form-control" name="Items[' + idx + '].Url" value="" placeholder="/shop" /></td>' +
+      '<td><input class="admin-form-control" name="Items[' + idx + '].DisplayOrder" value="' + idx + '" type="number" /></td>' +
+      '<td><select class="admin-form-control admin-form-select" name="Items[' + idx + '].OpenInNewTab">' +
+        '<option value="false" selected>No</option><option value="true">Yes</option></select></td>' +
+      '<td><button type="button" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon js-remove-item" title="Remove"><i class="bi bi-trash"></i></button></td>';
+    tbody.appendChild(tr);
+  }
+
+  addBtn?.addEventListener('click', addRow);
+  tbody?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.js-remove-item');
+    if (!btn) return;
+    btn.closest('tr')?.remove();
+    reindex();
+  });
+})();
+</script>

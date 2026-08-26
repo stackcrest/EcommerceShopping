@@ -1,0 +1,99 @@
+@model CartDto
+@using LuxeWear.Domain.Constants
+@{
+    ViewData["Title"] = "Bag";
+    var isStaff = ViewBag.IsStaff as bool? == true
+        || User.IsInRole(Roles.Admin)
+        || User.IsInRole(Roles.SuperAdmin);
+}
+<section class="lw-page lw-cart-page">
+    <nav class="lw-breadcrumb" aria-label="Breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Home</a>
+        <span class="sep">/</span>
+        <span>Bag</span>
+    </nav>
+    <span class="lw-eyebrow">Your selection</span>
+    <h1>Shopping bag</h1>
+
+    @if (Model.Items == null || !Model.Items.Any())
+    {
+        <div class="lw-empty">
+            <div class="lw-empty-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+            <h3>Your bag is empty</h3>
+            <p>Discover new arrivals and add a piece to begin checkout.</p>
+            <a class="lw-btn lw-btn-primary" asp-controller="Shop" asp-action="Index">Continue shopping</a>
+        </div>
+    }
+    else
+    {
+        <div class="lw-cart-layout">
+            <div class="lw-cart-lines" data-cart-lines>
+                @foreach (var item in Model.Items)
+                {
+                    <article class="lw-cart-line" data-cart-line data-cart-item-id="@item.Id" data-product-id="@item.ProductId">
+                        <img src="@(item.ImageUrl ?? "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=200&q=80")" alt="@item.ProductName" />
+                        <div class="lw-cart-line-body">
+                            <h3>@item.ProductName</h3>
+                            <div class="meta">
+                                @if (!string.IsNullOrWhiteSpace(item.Size)) { <span>Size @item.Size</span> }
+                                @if (!string.IsNullOrWhiteSpace(item.Color)) { <span> · @item.Color</span> }
+                            </div>
+                            @if (isStaff)
+                            {
+                                <div class="lw-atc-staff">Qty @item.Quantity · staff cannot change bag</div>
+                            }
+                            else
+                            {
+                                <div class="lw-atc lw-atc-inline"
+                                     data-atc
+                                     data-cart-item-id="@item.Id"
+                                     data-product-id="@item.ProductId"
+                                     data-max="20">
+                                    @Html.AntiForgeryToken()
+                                    <div class="lw-atc-stepper" data-atc-stepper>
+                                        <button type="button" class="lw-atc-btn" data-atc-dec aria-label="Decrease">−</button>
+                                        <span class="lw-atc-qty" data-atc-qty>@item.Quantity</span>
+                                        <button type="button" class="lw-atc-btn" data-atc-inc aria-label="Increase">+</button>
+                                    </div>
+                                </div>
+                                <button type="button" class="lw-text-link" data-cart-remove data-cart-item-id="@item.Id">Remove</button>
+                            }
+                        </div>
+                        <div class="lw-cart-line-price">
+                            <div data-line-total>₹@item.LineTotal.ToString("N0")</div>
+                            <div class="meta">₹@item.UnitPrice.ToString("N0") each</div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <aside class="lw-cart-summary" data-cart-summary>
+                <h2>Summary</h2>
+                @if (!isStaff)
+                {
+                    <form asp-action="ApplyCoupon" method="post" data-apply-coupon class="lw-newsletter">
+                        @Html.AntiForgeryToken()
+                        <input name="couponCode" placeholder="Coupon code" value="@Model.CouponCode" aria-label="Coupon code" />
+                        <button type="submit">Apply</button>
+                    </form>
+                }
+                <div class="lw-summary-row"><span>Subtotal</span><span data-sum-subtotal>₹@Model.SubTotal.ToString("N0")</span></div>
+                <div class="lw-summary-row"><span>Discount</span><span data-sum-discount>−₹@Model.Discount.ToString("N0")</span></div>
+                <div class="lw-summary-row"><span>Tax</span><span data-sum-tax>₹@Model.Tax.ToString("N0")</span></div>
+                <div class="lw-summary-row"><span>Shipping</span><span data-sum-shipping>@(Model.Shipping <= 0 ? "Complimentary" : $"₹{Model.Shipping:N0}")</span></div>
+                <div class="lw-summary-row is-total"><span>Total</span><span data-sum-total>₹@Model.Total.ToString("N0")</span></div>
+                <div class="lw-cart-cta">
+                    @if (isStaff)
+                    {
+                        <p class="lw-cart-staff-note">Staff accounts cannot place storefront orders. Use a customer account to shop.</p>
+                    }
+                    else
+                    {
+                        <a class="lw-btn lw-btn-primary" asp-controller="Checkout" asp-action="Index">Proceed to checkout</a>
+                    }
+                    <a class="lw-btn lw-btn-ghost" asp-controller="Shop" asp-action="Index">Keep shopping</a>
+                </div>
+            </aside>
+        </div>
+    }
+</section>

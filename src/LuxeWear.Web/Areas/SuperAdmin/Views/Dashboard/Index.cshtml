@@ -1,0 +1,374 @@
+@model DashboardStatsDto
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Platform Dashboard</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a>
+            <span>/</span>
+            <span>Dashboard</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a href="/SuperAdmin/Settings" class="admin-btn admin-btn-outline">
+            <i class="bi bi-gear"></i> Settings
+        </a>
+        <a href="/SuperAdmin/AuditLogs" class="admin-btn admin-btn-primary">
+            <i class="bi bi-journal-text"></i> View Logs
+        </a>
+    </div>
+</div>
+
+<!-- Platform Health Alert -->
+<div class="admin-alert admin-alert-success admin-mb-3">
+    <i class="bi bi-check-circle"></i>
+    <div>
+        <strong>Platform Status: Healthy</strong> — All systems operational. Store is accepting orders.
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon primary">
+            <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Total Sales</div>
+            <div class="admin-stat-value">₹@((Model?.TotalSales ?? 0).ToString("N0"))</div>
+            <div class="admin-stat-change positive">
+                <i class="bi bi-graph-up-arrow"></i> Platform lifetime
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon success">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Active Users</div>
+            <div class="admin-stat-value">@(Model?.ActiveUsers ?? 0)</div>
+            <div class="admin-stat-change positive">
+                <i class="bi bi-person-plus"></i> @(Model?.NewUsers ?? 0) new this month
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon info">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Conversion Rate</div>
+            <div class="admin-stat-value">@((Model?.ConversionRate ?? 0).ToString("0.0"))%</div>
+            <div class="admin-stat-change @(Model?.ConversionRate >= 2 ? "positive" : "negative")">
+                @if (Model?.ConversionRate >= 2)
+                {
+                    <i class="bi bi-arrow-up"></i> <text>Above average</text>
+                }
+                else
+                {
+                    <i class="bi bi-arrow-down"></i> <text>Needs improvement</text>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon warning">
+            <i class="bi bi-cart-x"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Cart Abandonment</div>
+            <div class="admin-stat-value">@((Model?.CartAbandonment ?? 0).ToString("0.0"))%</div>
+            <div class="admin-stat-change @(Model?.CartAbandonment <= 70 ? "positive" : "negative")">
+                @if (Model?.CartAbandonment <= 70)
+                {
+                    <i class="bi bi-check-circle"></i> <text>Within target</text>
+                }
+                else
+                {
+                    <i class="bi bi-exclamation-circle"></i> <text>High abandonment</text>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Revenue & Orders Overview</h3>
+                <div class="admin-d-flex admin-gap-1">
+                    <select class="admin-form-control admin-form-select" style="width:auto;font-size:0.85rem;padding:0.35rem 2rem 0.35rem 0.75rem" id="chartPeriod">
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                <div class="admin-chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">User Distribution</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="admin-chart-container" style="height: 200px;">
+                    <canvas id="userChart"></canvas>
+                </div>
+                <div class="mt-3">
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span><span style="display:inline-block;width:12px;height:12px;background:#6366f1;border-radius:3px;margin-right:8px"></span>Registered Users</span>
+                        <span class="admin-fw-bold">@(Model?.Customers ?? 0)</span>
+                    </div>
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span><span style="display:inline-block;width:12px;height:12px;background:#10b981;border-radius:3px;margin-right:8px"></span>Active Users</span>
+                        <span class="admin-fw-bold">@(Model?.ActiveUsers ?? 0)</span>
+                    </div>
+                    <div class="admin-d-flex admin-justify-between">
+                        <span><span style="display:inline-block;width:12px;height:12px;background:#f59e0b;border-radius:3px;margin-right:8px"></span>Admin Users</span>
+                        <span class="admin-fw-bold">2</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Grid -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Platform Quick Actions</h3>
+    </div>
+    <div class="admin-card-body">
+        <div class="admin-quick-actions">
+            <a href="/SuperAdmin/Settings" class="admin-quick-action">
+                <i class="bi bi-gear"></i>
+                <span>Site Settings</span>
+            </a>
+            <a href="/SuperAdmin/Themes" class="admin-quick-action">
+                <i class="bi bi-palette2"></i>
+                <span>UI Designer</span>
+            </a>
+            <a href="/SuperAdmin/Cms" class="admin-quick-action">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>CMS Pages</span>
+            </a>
+            <a href="/SuperAdmin/Users" class="admin-quick-action">
+                <i class="bi bi-people"></i>
+                <span>Manage Users</span>
+            </a>
+            <a href="/SuperAdmin/Commission" class="admin-quick-action">
+                <i class="bi bi-percent"></i>
+                <span>Commission</span>
+            </a>
+            <a href="/SuperAdmin/AuditLogs" class="admin-quick-action">
+                <i class="bi bi-journal-text"></i>
+                <span>Audit Logs</span>
+            </a>
+            <a href="/SuperAdmin/Email" class="admin-quick-action">
+                <i class="bi bi-envelope"></i>
+                <span>Email Setup</span>
+            </a>
+            <a href="/SuperAdmin/Backup" class="admin-quick-action">
+                <i class="bi bi-database"></i>
+                <span>Backup</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- System Info Row -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">System Information</h3>
+            </div>
+            <div class="admin-card-body">
+                <table class="admin-table" style="margin:0">
+                    <tbody>
+                        <tr>
+                            <td class="admin-text-muted" style="border:0;padding:0.5rem 0">Platform Version</td>
+                            <td class="admin-fw-bold text-end" style="border:0;padding:0.5rem 0">1.0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="admin-text-muted" style="border:0;padding:0.5rem 0">.NET Runtime</td>
+                            <td class="admin-fw-bold text-end" style="border:0;padding:0.5rem 0">@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription</td>
+                        </tr>
+                        <tr>
+                            <td class="admin-text-muted" style="border:0;padding:0.5rem 0">Environment</td>
+                            <td class="text-end" style="border:0;padding:0.5rem 0">
+                                <span class="admin-badge success">Production</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="admin-text-muted" style="border:0;padding:0.5rem 0">Database</td>
+                            <td class="text-end" style="border:0;padding:0.5rem 0">
+                                <span class="admin-badge success">Connected</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="admin-text-muted" style="border:0;padding:0.5rem 0">Cache Status</td>
+                            <td class="text-end" style="border:0;padding:0.5rem 0">
+                                <span class="admin-badge info">Active</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="admin-text-muted" style="border:0;padding:0.5rem 0">Last Backup</td>
+                            <td class="admin-fw-bold text-end" style="border:0;padding:0.5rem 0">Not configured</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Recent Activity</h3>
+                <a href="/SuperAdmin/AuditLogs" class="admin-btn admin-btn-sm admin-btn-outline">View All</a>
+            </div>
+            <div class="admin-card-body">
+                <div class="admin-timeline">
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">Just now</div>
+                            <div class="admin-timeline-title">SuperAdmin Dashboard Accessed</div>
+                            <div class="admin-timeline-desc">User: @User.Identity?.Name</div>
+                        </div>
+                    </div>
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot" style="background: #10b981;"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">System</div>
+                            <div class="admin-timeline-title">Platform Online</div>
+                            <div class="admin-timeline-desc">All services running normally</div>
+                        </div>
+                    </div>
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot" style="background: #6366f1;"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">Info</div>
+                            <div class="admin-timeline-title">Database Seeded</div>
+                            <div class="admin-timeline-desc">Demo data loaded successfully</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const primaryColor = '#6366f1';
+    const successColor = '#10b981';
+
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: [45000, 52000, 48000, 61000],
+                borderColor: primaryColor,
+                backgroundColor: primaryColor + '20',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }, {
+                label: 'Orders',
+                data: [45, 62, 55, 70],
+                borderColor: successColor,
+                backgroundColor: 'transparent',
+                tension: 0.4,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { usePointStyle: true }
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    grid: { color: '#e9ecef' },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    grid: { display: false },
+                    ticks: {
+                        callback: function(value) {
+                            return value + ' orders';
+                        }
+                    }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // User Distribution Chart
+    const userCtx = document.getElementById('userChart').getContext('2d');
+    new Chart(userCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Registered', 'Active', 'Admin'],
+            datasets: [{
+                data: [@(Model?.Customers ?? 0), @(Model?.ActiveUsers ?? 0), 2],
+                backgroundColor: [primaryColor, successColor, '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+}

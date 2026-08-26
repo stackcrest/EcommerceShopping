@@ -1,0 +1,41 @@
+@model LuxeWear.Web.ViewComponents.BrandingModel
+@{
+    var logoOnly = Model.HeaderDisplay == "logo";
+    var hasLogo = Model.ShowLogoInHeader;
+    var brandClass = "lw-brand"
+        + (hasLogo ? " lw-brand--has-logo" : "")
+        + (logoOnly ? " lw-brand--logo-only" : "");
+    var nameColor = string.IsNullOrWhiteSpace(Model.BrandNameColor) ? "inherit" : Model.BrandNameColor.Trim();
+    var logoColor = string.IsNullOrWhiteSpace(Model.LogoColor) ? "#0A0A0A" : Model.LogoColor.Trim();
+    var logoUrl = Model.EffectiveLogoUrl.Replace("'", "%27").Replace("\"", "%22");
+}
+<a class="@brandClass"
+   asp-controller="Home"
+   asp-action="Index"
+   aria-label="@Model.StoreName home"
+   style="--lw-logo-h: @(Model.LogoHeight)px; --lw-brand-logo-color: @logoColor; --lw-brand-name-color: @nameColor">
+    @if (hasLogo)
+    {
+        if (Model.UseLogoTint)
+        {
+            <span class="lw-brand-logo lw-brand-logo--tinted"
+                  role="img"
+                  aria-label="@Model.StoreName"
+                  style="--lw-logo-mask: url('@logoUrl')"></span>
+        }
+        else
+        {
+            <img class="lw-brand-logo"
+                 src="@Model.EffectiveLogoUrl"
+                 alt="@Model.StoreName"
+                 width="@(Model.LogoHeight * 4)"
+                 height="@Model.LogoHeight"
+                 loading="eager"
+                 decoding="async" />
+        }
+    }
+    @if (Model.ShowTextInHeader)
+    {
+        <span class="lw-brand-text">@Model.StoreName</span>
+    }
+</a>

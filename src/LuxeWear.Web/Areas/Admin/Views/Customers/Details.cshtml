@@ -1,0 +1,79 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Customer Details";
+    var isLocked = ViewBag.IsLockedOut as bool? ?? false;
+    var roles = ViewBag.Roles as IList<string> ?? new List<string>();
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@Model.FirstName @Model.LastName</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <a asp-action="Index">Customers</a>
+            <span>/</span>
+            <span>Details</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <form asp-action="ToggleLockout" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="admin-btn @(isLocked ? "admin-btn-primary" : "admin-btn-outline")">
+                <i class="bi @(isLocked ? "bi-unlock" : "bi-lock")"></i>
+                @(isLocked ? "Unlock Account" : "Lock Account")
+            </button>
+        </form>
+        <a asp-action="Index" class="admin-btn admin-btn-outline">Back</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Profile</h3></div>
+            <div class="admin-card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 admin-text-muted">Email</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+                    <dt class="col-sm-4 admin-text-muted">Username</dt>
+                    <dd class="col-sm-8">@Model.UserName</dd>
+                    <dt class="col-sm-4 admin-text-muted">Phone</dt>
+                    <dd class="col-sm-8">@(Model.PhoneNumber ?? "—")</dd>
+                    <dt class="col-sm-4 admin-text-muted">WhatsApp</dt>
+                    <dd class="col-sm-8">@(Model.WhatsAppNumber ?? "—")</dd>
+                    <dt class="col-sm-4 admin-text-muted">Gender</dt>
+                    <dd class="col-sm-8">@(Model.Gender ?? "—")</dd>
+                    <dt class="col-sm-4 admin-text-muted">Date of Birth</dt>
+                    <dd class="col-sm-8">@(Model.DateOfBirth?.ToString("MMM dd, yyyy") ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Account</h3></div>
+            <div class="admin-card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 admin-text-muted">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="admin-badge @(Model.IsActive && !isLocked ? "success" : "danger")">
+                            @(isLocked ? "Locked" : (Model.IsActive ? "Active" : "Inactive"))
+                        </span>
+                    </dd>
+                    <dt class="col-sm-4 admin-text-muted">Roles</dt>
+                    <dd class="col-sm-8">@string.Join(", ", roles)</dd>
+                    <dt class="col-sm-4 admin-text-muted">Loyalty</dt>
+                    <dd class="col-sm-8">@Model.LoyaltyLevel · @Model.LoyaltyPoints points</dd>
+                    <dt class="col-sm-4 admin-text-muted">Joined</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</dd>
+                    <dt class="col-sm-4 admin-text-muted">Last Login</dt>
+                    <dd class="col-sm-8">@(Model.LastLoginAt?.ToLocalTime().ToString("MMM dd, yyyy HH:mm") ?? "—")</dd>
+                    <dt class="col-sm-4 admin-text-muted">Email Confirmed</dt>
+                    <dd class="col-sm-8">@(Model.EmailConfirmed ? "Yes" : "No")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

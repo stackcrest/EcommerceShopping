@@ -1,0 +1,33 @@
+@model PagedResult<ProductListDto>
+@{
+    ViewData["Title"] = "Search";
+    var q = ViewBag.Query as string;
+    var hasResults = Model?.Items != null && Model.Items.Any();
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Search</span>
+    <h1>@(string.IsNullOrWhiteSpace(q) ? "Search" : $"Results for “{q}”")</h1>
+
+    @if (hasResults)
+    {
+        <div class="lw-product-grid" style="margin-top:2rem">
+            @foreach (var p in Model!.Items)
+            {
+                <partial name="_ProductCard" model="p" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="lw-search-empty">
+            <h2>No matches@(string.IsNullOrWhiteSpace(q) ? "" : $" for “{q}”")</h2>
+            <p>Try another keyword, or browse the full collection.</p>
+            <div class="lw-search-suggest" style="justify-content:center;margin-top:1.25rem">
+                <a asp-controller="Shop" asp-action="Search" asp-route-q="dress">Dresses</a>
+                <a asp-controller="Shop" asp-action="Search" asp-route-q="shirt">Shirts</a>
+                <a asp-controller="Shop" asp-action="Search" asp-route-q="jacket">Jackets</a>
+                <a asp-controller="Shop" asp-action="Index">Shop all</a>
+            </div>
+        </div>
+    }
+</section>

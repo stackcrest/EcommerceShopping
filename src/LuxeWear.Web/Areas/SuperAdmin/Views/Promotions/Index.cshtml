@@ -1,0 +1,49 @@
+@model IReadOnlyList<PromotionDto>
+@{
+    ViewData["Title"] = "Promotions";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Promotions</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Promotions</span></div>
+    </div>
+    <a asp-action="Create" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg"></i> New Promotion</a>
+</div>
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Title</th><th>Type</th><th>Discount</th><th>Dates</th><th>Status</th><th style="width:160px">Actions</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td class="admin-fw-medium">@p.Title<br /><small class="admin-text-muted">@p.Slug</small></td>
+                    <td>@p.Type</td>
+                    <td>@(p.DiscountPercentage.HasValue ? $"{p.DiscountPercentage}%" : "—")</td>
+                    <td>@p.StartDate.ToString("dd MMM yyyy") – @p.EndDate.ToString("dd MMM yyyy")</td>
+                    <td><span class="admin-badge @(p.IsActive ? "success" : "secondary")">@(p.IsActive ? "Active" : "Inactive")</span></td>
+                    <td>
+                        <div class="admin-d-flex admin-gap-1">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="admin-btn admin-btn-outline admin-btn-sm"><i class="bi bi-pencil"></i></a>
+                            @if (p.IsActive)
+                            {
+                                <form asp-action="Deactivate" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm" title="Deactivate"><i class="bi bi-pause"></i></button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="admin-text-muted text-center" style="padding:2rem">No promotions yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

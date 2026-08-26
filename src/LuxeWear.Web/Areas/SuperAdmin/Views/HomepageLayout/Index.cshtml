@@ -1,0 +1,482 @@
+@model LuxeWear.Application.DTOs.Cms.HomePageLayoutConfig
+@using LuxeWear.Application.DTOs.Cms
+@{
+    ViewData["Title"] = "Homepage Layout";
+    var json = ViewBag.ConfigJson as string ?? HomePageLayoutConfig.Serialize(Model);
+    var sectionTypes = new[]
+    {
+        HomePageSectionTypes.HeroCinema,
+        HomePageSectionTypes.LookbookMarquee,
+        HomePageSectionTypes.TrustBar,
+        HomePageSectionTypes.Collections,
+        HomePageSectionTypes.Categories,
+        HomePageSectionTypes.ProductSection,
+        HomePageSectionTypes.CategoryProductGroups,
+        HomePageSectionTypes.Brands,
+        HomePageSectionTypes.PromoBanner,
+        HomePageSectionTypes.PromoBand,
+        HomePageSectionTypes.Testimonials,
+        HomePageSectionTypes.Blog,
+        HomePageSectionTypes.Newsletter,
+        HomePageSectionTypes.Faq,
+        HomePageSectionTypes.Banner,
+        HomePageSectionTypes.CustomHtml
+    };
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Homepage Layout</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Homepage Layout</span></div>
+    </div>
+    <div class="admin-d-flex admin-gap-2">
+        <form asp-action="ResetDefaults" method="post" onsubmit="return confirm('Reset all homepage layout settings to defaults?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="admin-btn admin-btn-outline"><i class="bi bi-arrow-counterclockwise"></i> Reset defaults</button>
+        </form>
+        <a class="admin-btn admin-btn-outline" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Preview storefront</a>
+    </div>
+</div>
+
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-layout-wtf"></i>
+    <div>
+        Control homepage <strong>section order</strong>, <strong>visibility</strong>, <strong>product counts</strong>,
+        <strong>grid / horizontal scroll layouts</strong>, <strong>spacing</strong>, and <strong>slider behavior</strong>
+        without code changes. SuperAdmin only. After saving, hard-refresh the storefront.
+    </div>
+</div>
+
+<form asp-action="Index" method="post" id="homepageLayoutForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Version" />
+    <input type="hidden" name="configJson" id="homepageConfigJson" value="" />
+
+    <div class="admin-card admin-mb-3">
+        <div class="admin-card-header"><h3 class="admin-card-title">Theme defaults</h3></div>
+        <div class="admin-card-body">
+            <div class="admin-form-grid">
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Section spacing (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.SectionSpacing" type="number" min="0" max="120" data-hp-field="theme.sectionSpacing" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Card spacing (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.CardSpacing" type="number" min="0" max="64" data-hp-field="theme.cardSpacing" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Container padding (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.ContainerPadding" type="number" min="0" max="80" data-hp-field="theme.containerPadding" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Mobile padding (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.ContainerPaddingMobile" type="number" min="0" max="40" data-hp-field="theme.containerPaddingMobile" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Heading size (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.HeadingFontSize" type="number" min="14" max="48" data-hp-field="theme.headingFontSize" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Mobile heading (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.MobileHeadingFontSize" type="number" min="12" max="32" data-hp-field="theme.mobileHeadingFontSize" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Border radius (px)</label>
+                    <input class="admin-form-control" asp-for="Theme.BorderRadius" type="number" min="0" max="48" data-hp-field="theme.borderRadius" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card admin-mb-3">
+        <div class="admin-card-header"><h3 class="admin-card-title">Product card defaults</h3></div>
+        <div class="admin-card-body">
+            <div class="admin-form-grid">
+                <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="ProductCard.ShowWishlist" type="checkbox" /> Wishlist</label>
+                <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="ProductCard.ShowDiscount" type="checkbox" /> Discount</label>
+                <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="ProductCard.ShowQuickView" type="checkbox" /> Quick view</label>
+                <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="ProductCard.ShowAddToCart" type="checkbox" /> Add to cart</label>
+                <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="ProductCard.ShowRating" type="checkbox" /> Rating</label>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Image ratio</label>
+                    <input class="admin-form-control" asp-for="ProductCard.ImageRatio" placeholder="3:4.4" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Card radius (px)</label>
+                    <input class="admin-form-control" asp-for="ProductCard.BorderRadius" type="number" min="0" max="48" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card admin-mb-3">
+        <div class="admin-card-header">
+            <h3 class="admin-card-title">Sections</h3>
+            <span class="admin-badge secondary">@Model.Sections.Count</span>
+        </div>
+        <div class="admin-card-body" style="padding:0">
+            @for (var i = 0; i < Model.Sections.Count; i++)
+            {
+                var s = Model.Sections[i];
+                <details class="hp-admin-section" @(i == 0 ? "open" : null)>
+                    <summary class="hp-admin-section__summary">
+                        <span class="hp-admin-section__ ord">#@s.DisplayOrder</span>
+                        <strong>@(string.IsNullOrWhiteSpace(s.SectionTitle) ? s.SectionType : s.SectionTitle)</strong>
+                        <span class="admin-badge info">@s.SectionType</span>
+                        @if (s.IsVisible)
+                        {
+                            <span class="admin-badge success">Visible</span>
+                        }
+                        else
+                        {
+                            <span class="admin-badge secondary">Hidden</span>
+                        }
+                    </summary>
+                    <div class="hp-admin-section__body">
+                        <input type="hidden" asp-for="Sections[i].Id" />
+                        <div class="admin-form-grid">
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Type</label>
+                                <select class="admin-form-control admin-form-select" asp-for="Sections[i].SectionType">
+                                    @foreach (var t in sectionTypes)
+                                    {
+                                        if (string.Equals(s.SectionType, t, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <option value="@t" selected>@t</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@t">@t</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Title</label>
+                                <input class="admin-form-control" asp-for="Sections[i].SectionTitle" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Title setting key</label>
+                                <input class="admin-form-control" asp-for="Sections[i].TitleSettingKey" placeholder="HomeNewArrivalsTitle" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Display order</label>
+                                <input class="admin-form-control" asp-for="Sections[i].DisplayOrder" type="number" />
+                            </div>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center;margin-top:1.5rem">
+                                <input asp-for="Sections[i].IsVisible" type="checkbox" /> Visible
+                            </label>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Products to show</label>
+                                <input class="admin-form-control" asp-for="Sections[i].ProductsToShow" type="number" min="1" max="48" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Product source</label>
+                                <select class="admin-form-control admin-form-select" asp-for="Sections[i].ProductSource">
+                                    <option value="featured">Featured</option>
+                                    <option value="newArrivals">New arrivals</option>
+                                    <option value="bestSellers">Best sellers (featured)</option>
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Fallback source</label>
+                                <input class="admin-form-control" asp-for="Sections[i].FallbackProductSource" placeholder="featured" />
+                            </div>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center;margin-top:1.5rem">
+                                <input asp-for="Sections[i].ShowViewAll" type="checkbox" /> Show View all
+                            </label>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">View all text</label>
+                                <input class="admin-form-control" asp-for="Sections[i].ViewAllText" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">View all URL</label>
+                                <input class="admin-form-control" asp-for="Sections[i].ViewAllUrl" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Eyebrow</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Eyebrow" />
+                            </div>
+                            <div class="admin-form-group admin-form-group--wide">
+                                <label class="admin-form-label">Subtitle</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Subtitle" />
+                            </div>
+                        </div>
+
+                        <h4 class="admin-mt-3" style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;color:#64748b">Layout &amp; responsive</h4>
+                        <div class="admin-form-grid">
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Desktop layout</label>
+                                <select class="admin-form-control admin-form-select" asp-for="Sections[i].Layout.Desktop">
+                                    <option>GRID</option><option>HORIZONTAL_SCROLL</option><option>CAROUSEL</option><option>FULL_WIDTH</option><option>TWO_COLUMN</option><option>THREE_COLUMN</option><option>FOUR_COLUMN</option>
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Tablet layout</label>
+                                <select class="admin-form-control admin-form-select" asp-for="Sections[i].Layout.Tablet">
+                                    <option>GRID</option><option>HORIZONTAL_SCROLL</option><option>CAROUSEL</option><option>FULL_WIDTH</option>
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Mobile layout</label>
+                                <select class="admin-form-control admin-form-select" asp-for="Sections[i].Layout.Mobile">
+                                    <option>GRID</option><option>HORIZONTAL_SCROLL</option><option>CAROUSEL</option><option>FULL_WIDTH</option>
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Desktop columns</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Responsive.Desktop.Columns" type="number" min="1" max="8" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Tablet columns</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Responsive.Tablet.Columns" type="number" min="1" max="6" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Mobile columns</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Responsive.Mobile.Columns" type="number" min="1" max="4" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Desktop gap</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Responsive.Desktop.Gap" type="number" min="0" max="48" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Mobile gap</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Responsive.Mobile.Gap" type="number" min="0" max="32" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Mobile card width</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Responsive.Mobile.CardWidth" placeholder="78vw" />
+                            </div>
+                        </div>
+
+                        <h4 class="admin-mt-3" style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;color:#64748b">Spacing</h4>
+                        <div class="admin-form-grid">
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Margin top</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Spacing.MarginTop" type="number" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Margin bottom</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Spacing.MarginBottom" type="number" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Padding horizontal</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Spacing.PaddingHorizontal" type="number" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Title spacing</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Spacing.TitleSpacing" type="number" />
+                            </div>
+                        </div>
+
+                        <h4 class="admin-mt-3" style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;color:#64748b">Slider</h4>
+                        <div class="admin-form-grid">
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.AutoPlay" type="checkbox" /> Auto-play</label>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.Infinite" type="checkbox" /> Infinite</label>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.ShowArrows" type="checkbox" /> Arrows</label>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.ShowDots" type="checkbox" /> Dots</label>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.Swipe" type="checkbox" /> Swipe</label>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.Snap" type="checkbox" /> Snap</label>
+                            <label class="admin-d-flex admin-gap-1" style="align-items:center"><input asp-for="Sections[i].Slider.PauseOnHover" type="checkbox" /> Pause on hover</label>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Interval (ms)</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Slider.AutoPlayInterval" type="number" min="0" step="100" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Transition (ms)</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Slider.TransitionDuration" type="number" min="100" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Gap</label>
+                                <input class="admin-form-control" asp-for="Sections[i].Slider.Gap" type="number" />
+                            </div>
+                        </div>
+
+                        <div class="admin-form-group admin-mt-3">
+                            <label class="admin-form-label">Custom HTML (CUSTOM_HTML / BANNER extras)</label>
+                            <textarea class="admin-form-control" asp-for="Sections[i].CustomHtml" rows="3"></textarea>
+                        </div>
+                        <div class="admin-form-grid">
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Image URL</label>
+                                <input class="admin-form-control" asp-for="Sections[i].ImageUrl" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Button text</label>
+                                <input class="admin-form-control" asp-for="Sections[i].ButtonText" />
+                            </div>
+                            <div class="admin-form-group">
+                                <label class="admin-form-label">Redirect URL</label>
+                                <input class="admin-form-control" asp-for="Sections[i].RedirectUrl" />
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            }
+        </div>
+        <div class="admin-card-footer">
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-save"></i> Save layout</button>
+        </div>
+    </div>
+</form>
+
+<div class="admin-card">
+    <div class="admin-card-header"><h3 class="admin-card-title">Advanced JSON</h3></div>
+    <div class="admin-card-body">
+        <p class="admin-text-muted admin-mb-2">For power users / future API import. Invalid JSON falls back to defaults on save.</p>
+        <form asp-action="SaveJson" method="post">
+            @Html.AntiForgeryToken()
+            <textarea class="admin-form-control" name="configJson" rows="14" style="font-family:ui-monospace,monospace;font-size:0.78rem">@json</textarea>
+            <div class="admin-mt-3">
+                <button type="submit" class="admin-btn admin-btn-outline"><i class="bi bi-code-slash"></i> Save JSON</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.hp-admin-section { border-bottom: 1px solid var(--admin-border, #e2e8f0); }
+.hp-admin-section__summary {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  padding: 0.85rem 1.1rem; cursor: pointer; list-style: none;
+}
+.hp-admin-section__summary::-webkit-details-marker { display: none; }
+.hp-admin-section__ord { font-size: 0.75rem; color: #64748b; min-width: 2.5rem; }
+.hp-admin-section__body { padding: 0 1.1rem 1.25rem; }
+</style>
+<script type="application/json" id="hp-layout-seed">@Html.Raw(json)</script>
+<script>
+(function () {
+  const form = document.getElementById('homepageLayoutForm');
+  const seedEl = document.getElementById('hp-layout-seed');
+  if (!form || !seedEl) return;
+
+  form.addEventListener('submit', function () {
+    let config;
+    try { config = JSON.parse(seedEl.textContent); } catch { config = { version: 1, theme: {}, productCard: {}, sections: [] }; }
+    config.theme = config.theme || {};
+    config.productCard = config.productCard || {};
+    config.sections = Array.isArray(config.sections) ? config.sections : [];
+
+    function num(el, fallback) {
+      if (!el) return fallback;
+      const n = Number(el.value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function check(name) {
+      const el = form.querySelector('input[type="checkbox"][name="' + name + '"]');
+      return el ? el.checked : false;
+    }
+
+    function input(name) {
+      return form.querySelector('input[name="' + name + '"], select[name="' + name + '"], textarea[name="' + name + '"]');
+    }
+
+    const themeMap = {
+      'Theme.SectionSpacing': 'sectionSpacing',
+      'Theme.CardSpacing': 'cardSpacing',
+      'Theme.ContainerPadding': 'containerPadding',
+      'Theme.ContainerPaddingMobile': 'containerPaddingMobile',
+      'Theme.HeadingFontSize': 'headingFontSize',
+      'Theme.MobileHeadingFontSize': 'mobileHeadingFontSize',
+      'Theme.BorderRadius': 'borderRadius'
+    };
+    Object.keys(themeMap).forEach(function (k) {
+      const el = input(k);
+      if (el) config.theme[themeMap[k]] = num(el, config.theme[themeMap[k]]);
+    });
+
+    const cardBool = {
+      'ProductCard.ShowWishlist': 'showWishlist',
+      'ProductCard.ShowDiscount': 'showDiscount',
+      'ProductCard.ShowQuickView': 'showQuickView',
+      'ProductCard.ShowAddToCart': 'showAddToCart',
+      'ProductCard.ShowRating': 'showRating'
+    };
+    Object.keys(cardBool).forEach(function (k) {
+      config.productCard[cardBool[k]] = check(k);
+    });
+    const ratio = input('ProductCard.ImageRatio');
+    if (ratio) config.productCard.imageRatio = ratio.value;
+    const cardRadius = input('ProductCard.BorderRadius');
+    if (cardRadius) config.productCard.borderRadius = num(cardRadius, 0);
+
+    const sectionCount = form.querySelectorAll('input[name^="Sections["][name$="].Id"]').length;
+    for (let i = 0; i < sectionCount; i++) {
+      const prefix = 'Sections[' + i + '].';
+      const section = Object.assign({
+        layout: {},
+        responsive: { desktop: {}, tablet: {}, mobile: {} },
+        spacing: {},
+        slider: {}
+      }, config.sections[i] || {});
+      section.layout = section.layout || {};
+      section.responsive = section.responsive || {};
+      section.responsive.desktop = section.responsive.desktop || {};
+      section.responsive.tablet = section.responsive.tablet || {};
+      section.responsive.mobile = section.responsive.mobile || {};
+      section.spacing = section.spacing || {};
+      section.slider = section.slider || {};
+
+      function val(name) { return input(prefix + name); }
+      function bool(name) { return check(prefix + name); }
+
+      const idEl = val('Id');
+      if (idEl) section.id = idEl.value;
+      const typeEl = val('SectionType');
+      if (typeEl) section.sectionType = typeEl.value;
+      const titleEl = val('SectionTitle');
+      if (titleEl) section.sectionTitle = titleEl.value;
+      const titleKeyEl = val('TitleSettingKey');
+      if (titleKeyEl) section.titleSettingKey = titleKeyEl.value;
+      section.displayOrder = num(val('DisplayOrder'), section.displayOrder || (i + 1) * 10);
+      section.isVisible = bool('IsVisible');
+      section.productsToShow = num(val('ProductsToShow'), section.productsToShow || 8);
+      const srcEl = val('ProductSource');
+      if (srcEl) section.productSource = srcEl.value;
+      const fbEl = val('FallbackProductSource');
+      if (fbEl) section.fallbackProductSource = fbEl.value;
+      section.showViewAll = bool('ShowViewAll');
+      const vat = val('ViewAllText'); if (vat) section.viewAllText = vat.value;
+      const vau = val('ViewAllUrl'); if (vau) section.viewAllUrl = vau.value;
+      const eye = val('Eyebrow'); if (eye) section.eyebrow = eye.value;
+      const sub = val('Subtitle'); if (sub) section.subtitle = sub.value;
+      const html = val('CustomHtml'); if (html) section.customHtml = html.value;
+      const img = val('ImageUrl'); if (img) section.imageUrl = img.value;
+      const btn = val('ButtonText'); if (btn) section.buttonText = btn.value;
+      const redir = val('RedirectUrl'); if (redir) section.redirectUrl = redir.value;
+
+      const ld = val('Layout.Desktop'); if (ld) section.layout.desktop = ld.value;
+      const lt = val('Layout.Tablet'); if (lt) section.layout.tablet = lt.value;
+      const lm = val('Layout.Mobile'); if (lm) section.layout.mobile = lm.value;
+
+      section.responsive.desktop.columns = num(val('Responsive.Desktop.Columns'), section.responsive.desktop.columns || 4);
+      section.responsive.tablet.columns = num(val('Responsive.Tablet.Columns'), section.responsive.tablet.columns || 3);
+      section.responsive.mobile.columns = num(val('Responsive.Mobile.Columns'), section.responsive.mobile.columns || 2);
+      section.responsive.desktop.gap = num(val('Responsive.Desktop.Gap'), section.responsive.desktop.gap || 16);
+      section.responsive.mobile.gap = num(val('Responsive.Mobile.Gap'), section.responsive.mobile.gap || 10);
+      const mcw = val('Responsive.Mobile.CardWidth'); if (mcw) section.responsive.mobile.cardWidth = mcw.value;
+
+      section.spacing.marginTop = num(val('Spacing.MarginTop'), section.spacing.marginTop || 0);
+      section.spacing.marginBottom = num(val('Spacing.MarginBottom'), section.spacing.marginBottom || 0);
+      section.spacing.paddingHorizontal = num(val('Spacing.PaddingHorizontal'), section.spacing.paddingHorizontal || 0);
+      section.spacing.titleSpacing = num(val('Spacing.TitleSpacing'), section.spacing.titleSpacing || 16);
+
+      section.slider.autoPlay = bool('Slider.AutoPlay');
+      section.slider.infinite = bool('Slider.Infinite');
+      section.slider.showArrows = bool('Slider.ShowArrows');
+      section.slider.showDots = bool('Slider.ShowDots');
+      section.slider.swipe = bool('Slider.Swipe');
+      section.slider.snap = bool('Slider.Snap');
+      section.slider.pauseOnHover = bool('Slider.PauseOnHover');
+      section.slider.autoPlayInterval = num(val('Slider.AutoPlayInterval'), section.slider.autoPlayInterval || 4000);
+      section.slider.transitionDuration = num(val('Slider.TransitionDuration'), section.slider.transitionDuration || 450);
+      section.slider.gap = num(val('Slider.Gap'), section.slider.gap || 12);
+
+      config.sections[i] = section;
+    }
+
+    document.getElementById('homepageConfigJson').value = JSON.stringify(config);
+  });
+})();
+</script>

@@ -1,0 +1,87 @@
+@model IList<ApplicationUser>
+@{
+    ViewData["Title"] = "Customers";
+    var search = ViewBag.Search as string ?? "";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Customers</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Customers</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-filters">
+        <form method="get" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap;flex:1">
+            <div style="position:relative;flex:1;min-width:200px;max-width:320px;">
+                <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--admin-text-muted)"></i>
+                <input name="search" value="@search" placeholder="Search name, email, phone..." class="admin-form-control" style="padding-left:36px" />
+            </div>
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+            @if (!string.IsNullOrEmpty(search))
+            {
+                <a asp-action="Index" class="admin-btn admin-btn-outline">Clear</a>
+            }
+        </form>
+    </div>
+
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Loyalty</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th style="width:80px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="admin-fw-bold">@u.FirstName @u.LastName</div>
+                                <small class="admin-text-muted">@u.UserName</small>
+                            </td>
+                            <td>@u.Email</td>
+                            <td>@(u.PhoneNumber ?? "—")</td>
+                            <td>
+                                <span class="admin-badge primary">@u.LoyaltyLevel</span>
+                                <small class="admin-text-muted">@u.LoyaltyPoints pts</small>
+                            </td>
+                            <td>@u.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="admin-badge @(u.IsActive ? "success" : "danger")">@(u.IsActive ? "Active" : "Locked")</span>
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@u.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon"><i class="bi bi-eye"></i></a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7">
+                            <div class="admin-empty">
+                                <i class="bi bi-people"></i>
+                                <h3>No customers found</h3>
+                                <p>Customers will appear here after registration.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

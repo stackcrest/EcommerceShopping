@@ -1,0 +1,38 @@
+@{
+    var title = ViewData["AssetTitle"] as string ?? "Asset";
+    var urlField = ViewData["UrlField"] as string ?? "LogoUrl";
+    var fileName = ViewData["FileName"] as string ?? "logoFile";
+    var svgField = ViewData["SvgField"] as string;
+    var currentUrl = ViewData["CurrentUrl"] as string;
+    var urlValue = ViewData["UrlValue"] as string ?? "";
+}
+
+<div class="admin-card admin-mb-3 branding-asset-card" data-preview-target="@urlField">
+    <div class="admin-card-header"><h3 class="admin-card-title">@title</h3></div>
+    <div class="admin-card-body">
+        <div class="admin-form-row">
+            <div class="admin-form-group admin-form-group--wide">
+                <label class="admin-form-label">URL</label>
+                <input class="admin-form-control branding-url-input" name="@urlField" id="@urlField" value="@urlValue" placeholder="/uploads/branding/… or /branding/defaults/…" />
+            </div>
+            <div class="admin-form-group admin-form-group--wide">
+                <label class="admin-form-label">Upload file</label>
+                <input class="admin-form-control" type="file" name="@fileName" accept="image/*,.svg,.ico" />
+                <small class="admin-text-muted">JPG, PNG, WEBP, GIF, ICO, or SVG (max 4 MB).</small>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(svgField))
+            {
+                <div class="admin-form-group admin-form-group--wide">
+                    <label class="admin-form-label">Or paste SVG code</label>
+                    <textarea class="admin-form-control branding-svg-input" name="@svgField" rows="5" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;...&lt;/svg&gt;" spellcheck="false"></textarea>
+                </div>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(currentUrl))
+        {
+            <div class="admin-media-preview admin-mt-2" data-preview-box="@urlField">
+                <img src="@currentUrl" alt="@title preview" style="max-height:80px;max-width:100%" />
+            </div>
+        }
+    </div>
+</div>

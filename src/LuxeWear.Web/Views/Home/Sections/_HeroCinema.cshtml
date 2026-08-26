@@ -1,0 +1,47 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var home = Model.Home;
+    var hero = home.HeroBanners.FirstOrDefault();
+    var heroImage = hero?.ImageUrl ?? "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1600&q=80";
+    var cinemaImage = hero?.MobileImageUrl ?? heroImage;
+    var headline = hero?.Title ?? "Tailored for the season ahead";
+    var ctaText = hero?.LinkText ?? "Shop the edit";
+    var ctaUrl = hero?.LinkUrl ?? Url.Action("Index", "Shop");
+    var cinemaVideo = hero?.VideoUrl;
+    var cinemaStill = !string.IsNullOrWhiteSpace(hero?.MobileImageUrl) ? hero!.MobileImageUrl : cinemaImage;
+}
+<section class="lw-cinema hp-section" aria-label="Featured" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    @if (!string.IsNullOrWhiteSpace(cinemaVideo))
+    {
+        <div class="lw-cinema-media lw-cinema-video" aria-hidden="true">
+            <video data-lw-cinema-video
+                   src="@cinemaVideo"
+                   autoplay muted loop playsinline webkit-playsinline
+                   preload="auto"
+                   disablepictureinpicture
+                   controlslist="nodownload noplaybackrate noremoteplayback"></video>
+        </div>
+    }
+    else
+    {
+        <div class="lw-cinema-media" aria-hidden="true">
+            <img src="@cinemaStill" alt="" />
+        </div>
+    }
+    <div class="lw-cinema-content">
+        <p class="lw-cinema-title">LuxeWear</p>
+        <p class="lw-cinema-sub">@headline</p>
+        <a class="lw-cinema-cta" href="@ctaUrl">@ctaText</a>
+    </div>
+    <div class="lw-cinema-ticker" aria-hidden="true">
+        <div class="lw-cinema-ticker-track">
+            @for (var i = 0; i < 2; i++)
+            {
+                <span class="lw-cinema-ticker-item"><span>Quiet luxury</span></span>
+                <span class="lw-cinema-ticker-item"><span>Complimentary shipping over ₹999</span></span>
+                <span class="lw-cinema-ticker-item"><span>Private fittings</span></span>
+                <span class="lw-cinema-ticker-item"><span>Seasonal edits</span></span>
+            }
+        </div>
+    </div>
+</section>

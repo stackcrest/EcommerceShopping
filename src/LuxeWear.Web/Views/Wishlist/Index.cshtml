@@ -1,0 +1,56 @@
+@model WishlistDto
+@{
+    ViewData["Title"] = "Wishlist";
+}
+<section class="lw-page">
+    <nav class="lw-breadcrumb" aria-label="Breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Home</a>
+        <span class="sep">/</span>
+        <span>Wishlist</span>
+    </nav>
+    <span class="lw-eyebrow">Saved</span>
+    <h1>Wishlist</h1>
+
+    @if (Model?.Items == null || !Model.Items.Any())
+    {
+        <div class="lw-empty">
+            <div class="lw-empty-icon"><i class="fa-regular fa-heart"></i></div>
+            <h3>No saved pieces yet</h3>
+            <p>Tap the heart on a product to keep it here for later.</p>
+            <a class="lw-btn lw-btn-primary" asp-controller="Shop" asp-action="Index">Browse the boutique</a>
+        </div>
+    }
+    else
+    {
+        <div class="lw-product-grid">
+            @foreach (var item in Model.Items)
+            {
+                <article class="lw-product-card">
+                    <div class="lw-product-media">
+                        <a asp-controller="Shop" asp-action="Details" asp-route-slug="@item.Slug">
+                            <img src="@(item.ImageUrl ?? "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=80")" alt="@item.ProductName" loading="lazy" />
+                        </a>
+                    </div>
+                    <div class="lw-product-meta">
+                        <h3 class="lw-product-name">
+                            <a asp-controller="Shop" asp-action="Details" asp-route-slug="@item.Slug">@item.ProductName</a>
+                        </h3>
+                        <div class="lw-product-price">₹@((item.SalePrice ?? item.BasePrice).ToString("N0"))</div>
+                        <div class="lw-card-actions">
+                            <form asp-action="MoveToCart" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="wishlistItemId" value="@item.Id" />
+                                <button type="submit" class="lw-btn lw-btn-primary lw-btn-sm lw-btn-block">Move to bag</button>
+                            </form>
+                            <form asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="wishlistItemId" value="@item.Id" />
+                                <button type="submit" class="lw-btn lw-btn-ghost lw-btn-sm lw-btn-block">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,86 @@
+@model IReadOnlyList<CategoryDto>
+@{
+    ViewData["Title"] = "Categories";
+    var tree = ViewBag.Tree as IReadOnlyList<CategoryTreeDto>;
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Categories</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Categories</span>
+        </div>
+    </div>
+    <a asp-action="Create" class="admin-btn admin-btn-primary">
+        <i class="bi bi-plus-lg"></i> Add Category
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Parent</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th style="width:140px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    var lookup = Model.ToDictionary(c => c.Id, c => c.Name);
+                    foreach (var c in Model.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name))
+                    {
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">@c.Name</span>
+                                @if (c.IsFeatured)
+                                {
+                                    <span class="admin-badge primary" style="margin-left:6px">Featured</span>
+                                }
+                            </td>
+                            <td><code>@c.Slug</code></td>
+                            <td>@(c.ParentCategoryId.HasValue && lookup.ContainsKey(c.ParentCategoryId.Value) ? lookup[c.ParentCategoryId.Value] : "—")</td>
+                            <td>@c.DisplayOrder</td>
+                            <td>
+                                <span class="admin-badge @(c.IsActive ? "success" : "secondary")">@(c.IsActive ? "Active" : "Inactive")</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a asp-action="Edit" asp-route-id="@c.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Delete this category?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="admin-empty">
+                                <i class="bi bi-folder"></i>
+                                <h3>No categories yet</h3>
+                                <p>Create your first category to organize products.</p>
+                                <a asp-action="Create" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg"></i> Add Category</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

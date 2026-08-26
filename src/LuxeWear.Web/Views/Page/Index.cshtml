@@ -1,0 +1,9 @@
+@model CmsPageDto
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["MetaDescription"] = Model.MetaDescription;
+}
+<article class="lw-page" style="max-width:760px">
+    <h1>@Model.Title</h1>
+    <div>@Html.Raw(Model.Content)</div>
+</article>

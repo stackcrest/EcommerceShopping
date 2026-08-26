@@ -1,0 +1,46 @@
+@model IReadOnlyList<BlogPostDto>
+@{
+    ViewData["Title"] = "Blog";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Blog</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Blog</span></div>
+    </div>
+    <a asp-action="Create" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg"></i> New Post</a>
+</div>
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Title</th><th>Slug</th><th>Author</th><th>Views</th><th>Status</th><th style="width:140px">Actions</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td class="admin-fw-medium">@p.Title</td>
+                    <td><code>@p.Slug</code></td>
+                    <td>@p.AuthorName</td>
+                    <td>@p.ViewCount</td>
+                    <td><span class="admin-badge @(p.IsPublished ? "success" : "warning")">@(p.IsPublished ? "Published" : "Draft")</span></td>
+                    <td>
+                        <div class="admin-d-flex admin-gap-1">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="admin-btn admin-btn-outline admin-btn-sm"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this post?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="admin-text-muted text-center" style="padding:2rem">No blog posts yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

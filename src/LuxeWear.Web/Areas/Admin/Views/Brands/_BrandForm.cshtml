@@ -1,0 +1,58 @@
+@model BrandDto
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="admin-form-label">Name</label>
+        <input asp-for="Name" class="admin-form-control" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Slug" class="admin-form-label">Slug</label>
+        <input asp-for="Slug" class="admin-form-control" placeholder="auto-generated if empty" />
+    </div>
+    <div class="col-md-12">
+        <label asp-for="Description" class="admin-form-label">Description</label>
+        <textarea asp-for="Description" class="admin-form-control" rows="3"></textarea>
+    </div>
+
+    <div class="col-12"><hr class="admin-mb-0" style="border-color:var(--admin-border)" /></div>
+    <div class="col-md-6">
+        <label class="admin-form-label">Logo image</label>
+        <input class="admin-form-control" type="file" name="logoFile" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" data-catalog-preview="logoPreview" />
+        <label asp-for="LogoUrl" class="admin-form-label admin-mt-2">Or paste logo URL</label>
+        <input asp-for="LogoUrl" class="admin-form-control" placeholder="https://… or /uploads/…" data-catalog-url="logoPreview" />
+        <div class="admin-media-preview" data-catalog-preview-box="logoPreview">
+            @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+            {
+                <img src="@Model.LogoUrl" alt="Logo preview" />
+            }
+        </div>
+    </div>
+    <div class="col-md-6">
+        <label class="admin-form-label">Banner image</label>
+        <input class="admin-form-control" type="file" name="bannerFile" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" data-catalog-preview="bannerPreview" />
+        <label asp-for="BannerUrl" class="admin-form-label admin-mt-2">Or paste banner URL</label>
+        <input asp-for="BannerUrl" class="admin-form-control" placeholder="https://… or /uploads/…" data-catalog-url="bannerPreview" />
+        <div class="admin-media-preview" data-catalog-preview-box="bannerPreview">
+            @if (!string.IsNullOrWhiteSpace(Model.BannerUrl))
+            {
+                <img src="@Model.BannerUrl" alt="Banner preview" />
+            }
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="WebsiteUrl" class="admin-form-label">Website URL</label>
+        <input asp-for="WebsiteUrl" class="admin-form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DisplayOrder" class="admin-form-label">Display Order</label>
+        <input asp-for="DisplayOrder" type="number" class="admin-form-control" />
+    </div>
+    <div class="col-md-5 admin-d-flex admin-gap-2" style="align-items:center;padding-top:1.5rem">
+        <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+            <input asp-for="IsActive" type="checkbox" /> Active
+        </label>
+        <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+            <input asp-for="IsFeatured" type="checkbox" /> Featured
+        </label>
+    </div>
+</div>

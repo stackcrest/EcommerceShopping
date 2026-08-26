@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Role Permissions";
+    var role = ViewBag.Role as ApplicationRole;
+    var sections = ViewBag.Sections as IReadOnlyList<(string Key, string Name, string Area, string Icon)> ?? Array.Empty<(string, string, string, string)>();
+    var access = ViewBag.Access as Dictionary<string, (bool CanRead, bool CanWrite)> ?? new();
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Permissions — @role?.Name</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a><span>/</span>
+            <a href="/SuperAdmin/Roles">Roles</a><span>/</span>
+            <span>Permissions</span>
+        </div>
+    </div>
+    <a asp-action="Index" class="admin-btn admin-btn-outline">Back</a>
+</div>
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Section access</h3>
+    </div>
+    <form asp-action="Permissions" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@role?.Id" />
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Section</th>
+                        <th>Area</th>
+                        <th class="text-center">Read</th>
+                        <th class="text-center">Write</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var menuSection in sections)
+                {
+                    var rights = access.TryGetValue(menuSection.Key, out var a) ? a : (false, false);
+                    <tr>
+                        <td>
+                            <i class="bi bi-@menuSection.Icon me-2"></i>
+                            <span class="admin-fw-medium">@menuSection.Name</span>
+                            <small class="admin-text-muted d-block">@menuSection.Key</small>
+                        </td>
+                        <td><span class="admin-badge info">@menuSection.Area</span></td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input" name="read_@menuSection.Key" @(rights.Item1 ? "checked" : null) />
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input" name="write_@menuSection.Key" @(rights.Item2 ? "checked" : null) />
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="admin-card-footer">
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg"></i> Save permissions</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,329 @@
+@model DashboardStatsDto
+@{
+    ViewData["Title"] = "Dashboard";
+    var chartData = ViewBag.Chart as List<SalesChartDto> ?? new List<SalesChartDto>();
+    var chartLabels = chartData.Select(x => x.Label ?? x.Date.ToString("MMM dd")).ToList();
+    var chartSales = chartData.Select(x => x.Sales).ToList();
+    var chartOrders = chartData.Select(x => x.OrderCount).ToList();
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Dashboard</h2>
+        <div class="admin-breadcrumb">
+            <a href="/Admin">Home</a>
+            <span>/</span>
+            <span>Dashboard</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a href="/Admin/Orders" class="admin-btn admin-btn-outline">
+            <i class="bi bi-receipt"></i> View Orders
+        </a>
+        <a href="/Admin/Products" class="admin-btn admin-btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Product
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon primary">
+            <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Total Revenue</div>
+            <div class="admin-stat-value">₹@((Model?.Revenue ?? 0).ToString("N0"))</div>
+            <div class="admin-stat-change positive">
+                <i class="bi bi-arrow-up"></i> Lifetime sales
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon success">
+            <i class="bi bi-receipt"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Total Orders</div>
+            <div class="admin-stat-value">@(Model?.Orders ?? 0)</div>
+            <div class="admin-stat-change positive">
+                <i class="bi bi-arrow-up"></i> All time orders
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon info">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Customers</div>
+            <div class="admin-stat-value">@(Model?.Customers ?? 0)</div>
+            <div class="admin-stat-change positive">
+                <i class="bi bi-person-plus"></i> @(Model?.NewUsers ?? 0) new this month
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon danger">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Low Stock Items</div>
+            <div class="admin-stat-value">@(Model?.LowStockCount ?? 0)</div>
+            <div class="admin-stat-change @(Model?.LowStockCount > 0 ? "negative" : "positive")">
+                @if (Model?.LowStockCount > 0)
+                {
+                    <i class="bi bi-arrow-right"></i> <text>Needs attention</text>
+                }
+                else
+                {
+                    <i class="bi bi-check-circle"></i> <text>Stock healthy</text>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Sales Overview (Last 30 Days)</h3>
+                <div class="admin-d-flex admin-gap-1">
+                    <button class="admin-btn admin-btn-sm admin-btn-outline active" data-chart-type="line">Line</button>
+                    <button class="admin-btn admin-btn-sm admin-btn-outline" data-chart-type="bar">Bar</button>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                <div class="admin-chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Performance Metrics</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="mb-4">
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span class="admin-text-muted">Conversion Rate</span>
+                        <span class="admin-fw-bold">@((Model?.ConversionRate ?? 0).ToString("0.0"))%</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar" role="progressbar" style="width: @(Model?.ConversionRate ?? 0)%; background: var(--admin-primary);"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span class="admin-text-muted">Cart Abandonment</span>
+                        <span class="admin-fw-bold">@((Model?.CartAbandonment ?? 0).ToString("0.0"))%</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: @(Model?.CartAbandonment ?? 0)%;"></div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span class="admin-text-muted">Product Views</span>
+                        <span class="admin-fw-bold">@(Model?.ProductViews ?? 0)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: 75%;"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span class="admin-text-muted">Active Users</span>
+                        <span class="admin-fw-bold">@(Model?.ActiveUsers ?? 0)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 60%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Quick Actions</h3>
+    </div>
+    <div class="admin-card-body">
+        <div class="admin-quick-actions">
+            <a href="/Admin/Products/Create" class="admin-quick-action">
+                <i class="bi bi-plus-circle"></i>
+                <span>Add Product</span>
+            </a>
+            <a href="/Admin/Orders" class="admin-quick-action">
+                <i class="bi bi-receipt"></i>
+                <span>View Orders</span>
+            </a>
+            <a href="/Admin/Inventory" class="admin-quick-action">
+                <i class="bi bi-archive"></i>
+                <span>Stock Alerts</span>
+            </a>
+            <a href="/Admin/Customers" class="admin-quick-action">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+            <a href="/Admin/Coupons" class="admin-quick-action">
+                <i class="bi bi-percent"></i>
+                <span>Coupons</span>
+            </a>
+            <a href="/Admin/Reports" class="admin-quick-action">
+                <i class="bi bi-bar-chart"></i>
+                <span>Reports</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Activity & Summary Row -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Order Summary</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="admin-chart-container" style="height: 250px;">
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Recent Activity</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="admin-timeline">
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">Just now</div>
+                            <div class="admin-timeline-title">Dashboard loaded</div>
+                            <div class="admin-timeline-desc">Admin panel accessed successfully</div>
+                        </div>
+                    </div>
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot" style="background: var(--admin-success);"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">System</div>
+                            <div class="admin-timeline-title">Store Online</div>
+                            <div class="admin-timeline-desc">LuxeWear is accepting orders</div>
+                        </div>
+                    </div>
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot" style="background: var(--admin-info);"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">Tip</div>
+                            <div class="admin-timeline-title">Optimize Performance</div>
+                            <div class="admin-timeline-desc">Check inventory alerts regularly</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const chartLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLabels));
+    const chartSales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartSales));
+    const chartOrders = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartOrders));
+
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--admin-primary').trim() || '#c9a050';
+
+    // Sales Chart
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    let salesChart = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: chartSales,
+                borderColor: primaryColor,
+                backgroundColor: primaryColor + '20',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#e9ecef' },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // Chart type toggle
+    document.querySelectorAll('[data-chart-type]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-chart-type]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            salesChart.config.type = this.dataset.chartType;
+            salesChart.update();
+        });
+    });
+
+    // Order Status Doughnut Chart
+    const orderCtx = document.getElementById('orderStatusChart').getContext('2d');
+    new Chart(orderCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+            datasets: [{
+                data: [15, 25, 30, 85, 5],
+                backgroundColor: ['#ffc107', '#17a2b8', '#c9a050', '#28a745', '#dc3545'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+</script>
+}

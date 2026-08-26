@@ -1,0 +1,253 @@
+@model IReadOnlyList<MenuDto>
+@{
+    ViewData["Title"] = "CMS Pages";
+    var banners = ViewBag.Banners as IReadOnlyList<BannerDto> ?? new List<BannerDto>();
+    var faqs = ViewBag.Faqs as IReadOnlyList<FaqDto> ?? new List<FaqDto>();
+    var pages = ViewBag.Pages as IReadOnlyList<CmsPageDto> ?? new List<CmsPageDto>();
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Content Management</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a>
+            <span>/</span>
+            <span>CMS</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a href="/SuperAdmin/Cms/CreatePage" class="admin-btn admin-btn-primary">
+            <i class="bi bi-plus-lg"></i> New Page
+        </a>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="admin-stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon primary">
+            <i class="bi bi-file-earmark-text"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">CMS Pages</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@pages.Count</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon success">
+            <i class="bi bi-menu-button-wide"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Menus</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@(Model?.Count ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon info">
+            <i class="bi bi-image"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Banners</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@banners.Count</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon warning">
+            <i class="bi bi-question-circle"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">FAQs</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@faqs.Count</div>
+        </div>
+    </div>
+</div>
+
+<!-- Pages Section -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="bi bi-file-earmark-text me-2"></i>CMS Pages</h3>
+        <a href="/SuperAdmin/Cms/CreatePage" class="admin-btn admin-btn-sm admin-btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Page
+        </a>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Slug</th>
+                    <th>Template</th>
+                    <th>Status</th>
+                    <th style="width:120px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (pages.Any())
+                {
+                    foreach (var page in pages)
+                    {
+                        <tr>
+                            <td>
+                                <div class="admin-fw-medium">@(page.Title)</div>
+                                <small class="admin-text-muted">@(page.MetaTitle)</small>
+                            </td>
+                            <td>
+                                <code style="background:#f8f9fa;padding:2px 6px;border-radius:4px;font-size:0.85rem">/@(page.Slug)</code>
+                            </td>
+                            <td>
+                                <span class="admin-badge secondary">@(page.Template ?? "default")</span>
+                            </td>
+                            <td>
+                                @if (page.IsPublished)
+                                {
+                                    <span class="admin-badge success">Published</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-badge warning">Draft</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a href="/SuperAdmin/Cms/EditPage/@(page.Id)" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="/@(page.Slug)" target="_blank" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <button type="button" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5">
+                            <div class="admin-empty" style="padding:2rem">
+                                <i class="bi bi-file-earmark-text" style="font-size:2rem"></i>
+                                <h3 style="font-size:1rem">No CMS pages yet</h3>
+                                <p>Create your first CMS page to get started.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Menus Section -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="bi bi-menu-button-wide me-2"></i>Navigation Menus</h3>
+        <a asp-action="CreateMenu" class="admin-btn admin-btn-sm admin-btn-outline">
+            <i class="bi bi-plus-lg"></i> Add Menu
+        </a>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Menu Name</th>
+                    <th>Location</th>
+                    <th>Items</th>
+                    <th style="width:100px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var m in Model)
+                    {
+                        <tr>
+                            <td class="admin-fw-medium">@m.Name</td>
+                            <td>
+                                <span class="admin-badge info">@m.Location</span>
+                            </td>
+                            <td>@m.Items.Count items</td>
+                            <td>
+                                <a asp-action="EditMenu" asp-route-id="@m.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="admin-text-muted text-center" style="padding:1.5rem">No menus configured</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Banners Section -->
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title"><i class="bi bi-image me-2"></i>Banners</h3>
+                <a href="/SuperAdmin/Banners/Create" class="admin-btn admin-btn-sm admin-btn-outline">
+                    <i class="bi bi-plus-lg"></i> Add
+                </a>
+            </div>
+            <div class="admin-card-body" style="max-height:300px;overflow-y:auto">
+                @if (banners.Any())
+                {
+                    foreach (var b in banners)
+                    {
+                        <div class="admin-d-flex admin-justify-between admin-align-center" style="padding:0.75rem 0;border-bottom:1px solid var(--admin-border)">
+                            <div>
+                                <div class="admin-fw-medium">@b.Title</div>
+                                <small class="admin-text-muted">@b.Type</small>
+                            </div>
+                            <span class="admin-badge @(b.IsActive ? "success" : "secondary")">@(b.IsActive ? "Active" : "Inactive")</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="admin-text-muted text-center" style="padding:2rem">No banners configured</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQs Section -->
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title"><i class="bi bi-question-circle me-2"></i>FAQs</h3>
+                <a href="/SuperAdmin/Cms/CreateFaq" class="admin-btn admin-btn-sm admin-btn-outline">
+                    <i class="bi bi-plus-lg"></i> Add
+                </a>
+            </div>
+            <div class="admin-card-body" style="max-height:300px;overflow-y:auto">
+                @if (faqs.Any())
+                {
+                    foreach (var f in faqs)
+                    {
+                        <div style="padding:0.75rem 0;border-bottom:1px solid var(--admin-border)">
+                            <div class="admin-fw-medium">@f.Question</div>
+                            <small class="admin-text-muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
+                                @f.Answer
+                            </small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="admin-text-muted text-center" style="padding:2rem">No FAQs added yet</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

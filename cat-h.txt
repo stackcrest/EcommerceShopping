@@ -1,0 +1,10 @@
+HTTP/1.1 302 Found
+Content-Length: 0
+Date: Mon, 27 Jul 2026 16:34:21 GMT
+Server: Kestrel
+Location: /Admin/Categories
+Set-Cookie: .AspNetCore.Mvc.CookieTempDataProvider=CfDJ8Flry9Ks1qpCnr_d1GnifqORLjHHNmQMXFwA6--AYsl9OTjU9BlIOb21AlIKvH2y8SBoJO6EcO8KSG4fSZ7mZ0YG2eKDsjq1XCSxvq_K7nGqw99Y-xlSKieNd0G1YSPi3evy1PA3vMi5rpUg_wkF430; path=/; samesite=lax; httponly
+X-Rate-Limit-Limit: 1m
+X-Rate-Limit-Remaining: 119
+X-Rate-Limit-Reset: 2026-07-27T16:35:22.3697632Z
+

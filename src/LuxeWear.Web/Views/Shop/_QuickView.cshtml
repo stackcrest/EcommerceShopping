@@ -1,0 +1,79 @@
+@model ProductDetailDto
+@using LuxeWear.Domain.Constants
+@using System.Text.Json
+@{
+    Layout = null;
+    var img = Model.PrimaryImageUrl ?? Model.Images.FirstOrDefault()?.ImageUrl
+        ?? "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=800&q=80";
+    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.SuperAdmin);
+    var sizes = Model.Variants.Where(v => !string.IsNullOrWhiteSpace(v.Size)).Select(v => v.Size!).Distinct().ToList();
+    var colors = Model.Variants.Where(v => !string.IsNullOrWhiteSpace(v.Color)).Select(v => v.Color!).Distinct().ToList();
+    var variantJson = JsonSerializer.Serialize(Model.Variants.Select(v => new { v.Id, v.Size, v.Color, v.StockQuantity }));
+}
+<div class="lw-qv">
+    <div class="lw-qv-media">
+        <img src="@img" alt="@Model.Name" />
+    </div>
+    <div class="lw-qv-body">
+        <div class="lw-qv-header">
+            <div>
+                <span class="lw-eyebrow">@(Model.BrandName ?? "LuxeWear")</span>
+                <h2 class="lw-qv-title">@Model.Name</h2>
+                <p class="lw-qv-price">₹@Model.EffectivePrice.ToString("N0")</p>
+            </div>
+            <a class="lw-qv-details" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug">Full details</a>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+        {
+            <p class="lw-qv-lead">@Model.ShortDescription</p>
+        }
+
+        @if (sizes.Any())
+        {
+            <div class="lw-eyebrow">Size</div>
+            <div class="lw-variant-row" role="group" aria-label="Size">
+                @foreach (var s in sizes)
+                {
+                    <button type="button" class="lw-chip" data-qv-size="@s">@s</button>
+                }
+            </div>
+        }
+
+        @if (colors.Any())
+        {
+            <div class="lw-eyebrow">Colour</div>
+            <div class="lw-variant-row" role="group" aria-label="Colour">
+                @foreach (var c in colors)
+                {
+                    <button type="button" class="lw-chip" data-qv-color="@c">@c</button>
+                }
+            </div>
+        }
+
+        <p class="lw-qv-error" data-qv-error hidden>Please choose a size.</p>
+
+        @if (isStaff)
+        {
+            <p class="lw-atc-staff">Staff cannot shop</p>
+        }
+        else
+        {
+            <div class="lw-atc lw-atc-lg"
+                 data-atc
+                 data-product-id="@Model.Id"
+                 data-variant-input="#qvVariantId"
+                 data-max="20">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="qvVariantId" name="ProductVariantId" value="@(Model.Variants.FirstOrDefault()?.Id)" />
+                <button type="button" class="lw-atc-add" data-atc-add>Add to bag</button>
+                <div class="lw-atc-stepper" data-atc-stepper hidden>
+                    <button type="button" class="lw-atc-btn" data-atc-dec aria-label="Decrease">−</button>
+                    <span class="lw-atc-qty" data-atc-qty>0</span>
+                    <button type="button" class="lw-atc-btn" data-atc-inc aria-label="Increase">+</button>
+                </div>
+            </div>
+        }
+    </div>
+    <script type="application/json" data-qv-variants>@Html.Raw(variantJson)</script>
+</div>

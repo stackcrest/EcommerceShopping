@@ -1,0 +1,37 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var posts = Model.Home.LatestPosts.Take(Math.Max(1, Model.Section.ProductsToShow)).ToList();
+    if (!posts.Any()) { return; }
+}
+<section class="lw-section lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <div class="lw-section-head">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.Section.Eyebrow))
+            {
+                <span class="lw-eyebrow">@Model.Section.Eyebrow</span>
+            }
+            <h2>@Model.ResolveTitle()</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Section.Subtitle))
+            {
+                <p>@Model.Section.Subtitle</p>
+            }
+        </div>
+        @if (Model.Section.ShowViewAll)
+        {
+            <a class="lw-text-link" href="@(Model.Section.ViewAllUrl ?? Url.Action("Index", "Blog"))">@(Model.Section.ViewAllText ?? "Read more")</a>
+        }
+    </div>
+    <div class="lw-blog-grid hp-grid">
+        @foreach (var post in posts)
+        {
+            var img = post.FeaturedImageUrl ?? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80";
+            <a class="lw-blog-card" asp-controller="Blog" asp-action="Details" asp-route-slug="@post.Slug">
+                <article>
+                    <img src="@img" alt="@post.Title" loading="lazy" />
+                    <h3>@post.Title</h3>
+                    <p>@(post.Excerpt ?? "")</p>
+                </article>
+            </a>
+        }
+    </div>
+</section>

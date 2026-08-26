@@ -1,0 +1,11 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var promo = Model.Home.PromoBanners.FirstOrDefault();
+    var img = Model.Section.ImageUrl ?? promo?.MobileImageUrl ?? promo?.ImageUrl;
+    if (string.IsNullOrWhiteSpace(img)) { return; }
+    var href = Model.Section.RedirectUrl ?? promo?.LinkUrl ?? Url.Action("Index", "Shop");
+    var label = Model.Section.SectionTitle ?? promo?.Title ?? "Promotion";
+}
+<a class="lw-glass-banner hp-section" href="@href" aria-label="@label" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <img src="@img" alt="@(promo?.Title ?? label)" loading="lazy" />
+</a>

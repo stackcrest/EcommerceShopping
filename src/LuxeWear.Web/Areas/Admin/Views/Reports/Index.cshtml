@@ -1,0 +1,122 @@
+@model DashboardStatsDto
+@{
+    ViewData["Title"] = "Analytics";
+    var chartData = ViewBag.Chart as IReadOnlyList<SalesChartDto> ?? Array.Empty<SalesChartDto>();
+    var chartLabels = chartData.Select(x => x.Label ?? x.Date.ToString("MMM dd")).ToList();
+    var chartSales = chartData.Select(x => x.Sales).ToList();
+    var chartOrders = chartData.Select(x => x.OrderCount).ToList();
+    var from = ViewBag.From as DateTime? ?? DateTime.Today.AddDays(-30);
+    var to = ViewBag.To as DateTime? ?? DateTime.Today;
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Analytics & Reports</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Reports</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card mb-4">
+    <div class="admin-card-body">
+        <form method="get" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap;align-items:end">
+            <div>
+                <label class="admin-form-label">From</label>
+                <input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="admin-form-control" />
+            </div>
+            <div>
+                <label class="admin-form-label">To</label>
+                <input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="admin-form-control" />
+            </div>
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-funnel"></i> Apply Range</button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-stats-grid">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon primary"><i class="bi bi-currency-rupee"></i></div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Revenue</div>
+            <div class="admin-stat-value">₹@((Model?.Revenue ?? 0).ToString("N0"))</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon success"><i class="bi bi-receipt"></i></div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Orders</div>
+            <div class="admin-stat-value">@(Model?.Orders ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon info"><i class="bi bi-people"></i></div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Customers</div>
+            <div class="admin-stat-value">@(Model?.Customers ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon danger"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Low Stock</div>
+            <div class="admin-stat-value">@(Model?.LowStockCount ?? 0)</div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Sales Chart</h3>
+    </div>
+    <div class="admin-card-body">
+        <div class="admin-chart-container">
+            <canvas id="reportSalesChart"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const chartLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartLabels));
+    const chartSales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartSales));
+    const chartOrders = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chartOrders));
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--admin-primary').trim() || '#c9a050';
+
+    new Chart(document.getElementById('reportSalesChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [
+                {
+                    label: 'Revenue (₹)',
+                    data: chartSales,
+                    borderColor: primaryColor,
+                    backgroundColor: primaryColor + '20',
+                    fill: true,
+                    tension: 0.4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Orders',
+                    data: chartOrders,
+                    borderColor: '#17a2b8',
+                    backgroundColor: 'transparent',
+                    tension: 0.4,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, position: 'left' },
+                y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } }
+            }
+        }
+    });
+</script>
+}

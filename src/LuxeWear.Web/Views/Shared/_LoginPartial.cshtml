@@ -1,0 +1,84 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using LuxeWear.Domain.Constants
+@using LuxeWear.Infrastructure.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    // Prefer SignInManager so Identity cookie auth is detected reliably.
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    if (!isSignedIn && User?.Identity?.IsAuthenticated == true)
+        isSignedIn = true;
+
+    var displayName = "Account";
+    var initials = "LW";
+    string? avatarUrl = null;
+    if (isSignedIn)
+    {
+        displayName = User.Identity?.Name ?? displayName;
+        var user = await UserManager.GetUserAsync(User);
+        if (user != null)
+        {
+            displayName = string.IsNullOrWhiteSpace(user.FirstName)
+                ? (user.Email ?? displayName)
+                : $"{user.FirstName} {user.LastName}".Trim();
+            var first = string.IsNullOrWhiteSpace(user.FirstName) ? (user.Email ?? "U")[0] : user.FirstName[0];
+            var last = string.IsNullOrWhiteSpace(user.LastName)
+                ? (user.Email is { Length: > 1 } ? user.Email[1] : first)
+                : user.LastName[0];
+            initials = $"{char.ToUpperInvariant(first)}{char.ToUpperInvariant(last)}";
+            avatarUrl = user.ProfilePictureUrl;
+        }
+    }
+}
+
+@if (isSignedIn)
+{
+    <div class="lw-account-menu" data-signed-in="true">
+        <div class="lw-account-dropdown">
+            <button type="button" class="lw-account-trigger" aria-expanded="false" aria-haspopup="true" data-account-toggle title="@displayName">
+                @if (!string.IsNullOrWhiteSpace(avatarUrl))
+                {
+                    <span class="lw-account-avatar is-image" aria-hidden="true"><img src="@avatarUrl" alt="" /></span>
+                }
+                else
+                {
+                    <span class="lw-account-avatar" aria-hidden="true">@initials</span>
+                }
+                <span class="lw-account-trigger-label">@displayName</span>
+                <i class="fa-solid fa-chevron-down lw-account-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="lw-account-panel" hidden data-account-panel>
+                <div class="lw-account-panel-head">
+                    <strong>@displayName</strong>
+                    <span>@User.Identity?.Name</span>
+                </div>
+                <a asp-area="" asp-controller="Account" asp-action="Profile">My profile</a>
+                <a asp-area="" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+                <a asp-area="" asp-controller="Order" asp-action="Index">My orders</a>
+                <a asp-area="" asp-controller="Wishlist" asp-action="Index">Wishlist</a>
+                @if (User.IsInRole(Roles.SuperAdmin))
+                {
+                    <a asp-area="SuperAdmin" asp-controller="Dashboard" asp-action="Index">SuperAdmin panel</a>
+                }
+                @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.SuperAdmin))
+                {
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin panel</a>
+                }
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="lw-account-signout">Sign out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <a class="lw-icon-btn lw-mobile-only" asp-area="" asp-controller="Account" asp-action="Login" title="Sign in" aria-label="Sign in">
+        <i class="fa-regular fa-user"></i>
+    </a>
+    <div class="lw-auth-links lw-desktop-only">
+        <a class="lw-text-link" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+        <a class="lw-btn lw-btn-ghost lw-btn-sm" asp-area="" asp-controller="Account" asp-action="Register">Join</a>
+    </div>
+}

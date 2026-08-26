@@ -1,0 +1,287 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using LuxeWear.Infrastructure.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    @await Component.InvokeAsync("SeoMeta")
+    @await Component.InvokeAsync("Branding", new { variant = "head" })
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ds.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/homepage-layout.css" asp-append-version="true" />
+</head>
+<body class="lw-app @(SignInManager.IsSignedIn(User) || User.Identity?.IsAuthenticated == true ? "lw-signed-in" : "lw-signed-out")">
+    @await Component.InvokeAsync("AnnouncementBar")
+
+    <header class="lw-header" id="lwHeader">
+        <div class="lw-header-inner">
+            <div class="lw-header-left">
+                <button class="lw-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-lw-menu-toggle>
+                    <span></span><span></span>
+                </button>
+                <nav class="lw-nav-primary" aria-label="Primary">
+                    @await Component.InvokeAsync("MegaMenu")
+                    <a asp-controller="Brand" asp-action="Index">Brands</a>
+                    <a asp-controller="Blog" asp-action="Index">Journal</a>
+                </nav>
+            </div>
+
+            @await Component.InvokeAsync("Branding", new { variant = "logo" })
+
+            <div class="lw-header-actions">
+                <form class="lw-search" asp-controller="Shop" asp-action="Search" method="get" role="search">
+                    <input type="search" name="q" placeholder="Search" value="@Context.Request.Query["q"]" aria-label="Search" />
+                    <button type="submit" aria-label="Submit search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+                <button type="button" class="lw-icon-btn lw-search-trigger" data-lw-search-open aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button type="button" class="lw-icon-btn lw-theme-btn" data-theme-toggle aria-label="Toggle theme"><i class="fa-regular fa-moon"></i></button>
+                <a class="lw-icon-btn" asp-controller="Wishlist" asp-action="Index" title="Wishlist" aria-label="Wishlist"><i class="fa-regular fa-heart"></i></a>
+                <a class="lw-icon-btn lw-cart-link" asp-controller="Cart" asp-action="Index" title="Bag" aria-label="Bag">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    @await Component.InvokeAsync("CartBadge")
+                </a>
+                @await Html.PartialAsync("_LoginPartial")
+            </div>
+        </div>
+    </header>
+
+    @* Kept outside <header>: its backdrop-filter would otherwise become the
+       containing block for this fixed-position drawer. *@
+    <nav class="lw-mobile-menu" data-lw-mobile-menu hidden aria-label="Mobile">
+            <div class="lw-drawer-head">
+                @await Component.InvokeAsync("Branding", new { variant = "drawer" })
+                <button type="button" class="lw-drawer-close" data-lw-drawer-close aria-label="Close menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form class="lw-mobile-search" asp-controller="Shop" asp-action="Search" method="get" role="search">
+                <input type="search" name="q" placeholder="Search the boutique" value="@Context.Request.Query["q"]" aria-label="Search" />
+                <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
+            <div class="lw-drawer-section">
+                <span class="lw-drawer-label">Browse</span>
+                <a asp-controller="Shop" asp-action="Index"><i class="fa-solid fa-bag-shopping"></i> Shop all</a>
+                <a asp-controller="Brand" asp-action="Index"><i class="fa-solid fa-award"></i> Brands</a>
+                <a asp-controller="Blog" asp-action="Index"><i class="fa-regular fa-newspaper"></i> Journal</a>
+                <a asp-controller="Compare" asp-action="Index"><i class="fa-solid fa-code-compare"></i> Compare</a>
+            </div>
+
+            <div class="lw-drawer-section">
+                <span class="lw-drawer-label">Your account</span>
+                <a asp-controller="Wishlist" asp-action="Index"><i class="fa-regular fa-heart"></i> Wishlist</a>
+                <a asp-controller="Cart" asp-action="Index"><i class="fa-solid fa-basket-shopping"></i> Bag</a>
+                @if (SignInManager.IsSignedIn(User) || User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Account" asp-action="Profile"><i class="fa-regular fa-user"></i> My profile</a>
+                    <a asp-controller="Order" asp-action="Index"><i class="fa-solid fa-receipt"></i> Orders</a>
+                }
+            </div>
+
+            <div class="lw-drawer-section">
+                <button type="button" class="lw-drawer-acc-trigger" aria-expanded="false">
+                    <i class="fa-regular fa-circle-question"></i> Help &amp; information
+                    <i class="fa-solid fa-chevron-down lw-drawer-chevron"></i>
+                </button>
+                <div class="lw-drawer-acc-panel">
+                    <div>
+                        <a asp-controller="Home" asp-action="About">About us</a>
+                        <a asp-controller="Home" asp-action="Contact">Contact</a>
+                        <a asp-controller="Chat" asp-action="Index">Concierge</a>
+                        <a asp-controller="Order" asp-action="Track">Track an order</a>
+                        <a asp-controller="Page" asp-action="Index" asp-route-slug="privacy">Privacy</a>
+                        <a asp-controller="Page" asp-action="Index" asp-route-slug="terms">Terms</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lw-mobile-menu-auth">
+                @if (SignInManager.IsSignedIn(User) || User.Identity?.IsAuthenticated == true)
+                {
+                    <p class="lw-mobile-user">Signed in as <strong>@(User.Identity?.Name)</strong></p>
+                    @if (User.IsInRole(LuxeWear.Domain.Constants.Roles.SuperAdmin))
+                    {
+                        <a class="lw-btn lw-btn-ghost lw-btn-block" asp-area="SuperAdmin" asp-controller="Dashboard" asp-action="Index">SuperAdmin panel</a>
+                    }
+                    else if (User.IsInRole(LuxeWear.Domain.Constants.Roles.Admin))
+                    {
+                        <a class="lw-btn lw-btn-ghost lw-btn-block" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin panel</a>
+                    }
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="lw-btn lw-btn-ghost lw-btn-block">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="lw-btn lw-btn-primary lw-btn-block" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="lw-btn lw-btn-ghost lw-btn-block" asp-controller="Account" asp-action="Register">Join</a>
+                }
+            </div>
+    </nav>
+
+    <div class="lw-search-overlay" data-lw-search-overlay aria-hidden="true">
+        <div class="lw-search-overlay-bg" data-lw-search-close></div>
+        <div class="lw-search-sheet" role="dialog" aria-modal="true" aria-label="Search">
+            <div class="lw-search-overlay-bar">
+                <form asp-controller="Shop" asp-action="Search" method="get" role="search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" name="q" placeholder="Search for pieces, brands…" value="@Context.Request.Query["q"]" aria-label="Search" />
+                    <button type="submit" aria-label="Submit search"><i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+                <button type="button" class="lw-search-overlay-cancel" data-lw-search-close>Cancel</button>
+            </div>
+            <div class="lw-search-overlay-body">
+                <span class="lw-eyebrow">Popular right now</span>
+                <div class="lw-search-suggest">
+                    <a asp-controller="Shop" asp-action="Search" asp-route-q="dress">Dresses</a>
+                    <a asp-controller="Shop" asp-action="Search" asp-route-q="shirt">Shirts</a>
+                    <a asp-controller="Shop" asp-action="Search" asp-route-q="jacket">Jackets</a>
+                    <a asp-controller="Shop" asp-action="Search" asp-route-q="knit">Knitwear</a>
+                    <a asp-controller="Shop" asp-action="Index">Shop all</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lw-qv-modal" id="lwQvModal" data-lw-qv-modal hidden>
+        <div class="lw-qv-backdrop" data-lw-qv-close></div>
+        <div class="lw-qv-dialog" role="dialog" aria-modal="true" aria-label="Quick view">
+            <button type="button" class="lw-qv-close" data-lw-qv-close aria-label="Close">&times;</button>
+            <div data-lw-qv-mount></div>
+        </div>
+    </div>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="lw-footer lw-footer-atelier">
+        <div class="lw-footer-grid">
+            <div>
+                @await Component.InvokeAsync("Branding", new { variant = "footer" })
+                <div class="lw-social">
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+                    <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+            <div>
+                <h3>Explore</h3>
+                <a asp-controller="Shop" asp-action="Index">Shop</a>
+                <a asp-controller="Brand" asp-action="Index">Brands</a>
+                <a asp-controller="Blog" asp-action="Index">Journal</a>
+                <a asp-controller="Compare" asp-action="Index">Compare</a>
+            </div>
+            <div>
+                <h3>House</h3>
+                <a asp-controller="Page" asp-action="Index" asp-route-slug="privacy">Privacy</a>
+                <a asp-controller="Page" asp-action="Index" asp-route-slug="terms">Terms</a>
+                <a asp-controller="Home" asp-action="About">About</a>
+                <a asp-controller="Home" asp-action="Contact">Contact</a>
+                <a asp-controller="Chat" asp-action="Index">Concierge</a>
+            </div>
+            <div>
+                <h3>Atelier notes</h3>
+                <form asp-controller="Home" asp-action="Newsletter" method="post" class="lw-newsletter">
+                    @Html.AntiForgeryToken()
+                    <input type="email" name="Email" placeholder="Email address" required />
+                    <button type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <p class="lw-footer-copy">&copy; @DateTime.UtcNow.Year @await Component.InvokeAsync("Branding", new { variant = "name" }). All rights reserved.</p>
+    </footer>
+
+    <div class="lw-float-actions"
+         data-lw-draggable-fab
+         role="complementary"
+         aria-label="Quick contact — drag to reposition">
+        @await Component.InvokeAsync("WhatsAppFab")
+        <a class="lw-fab lw-fab-concierge" asp-controller="Chat" asp-action="Index" aria-label="Concierge chat">
+            <i class="fa-regular fa-comments"></i>
+            <span>Concierge</span>
+        </a>
+        <span class="lw-float-drag-hint" aria-hidden="true" title="Drag to move"><i class="fa-solid fa-grip-lines"></i></span>
+    </div>
+
+    @{
+        var navController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var isSignedInNav = SignInManager.IsSignedIn(User) || User.Identity?.IsAuthenticated == true;
+    }
+    <nav class="lw-bottomnav" aria-label="Primary mobile">
+        <a asp-controller="Home" asp-action="Index" class="@(navController == "Home" ? "is-active" : "")">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+        <a asp-controller="Shop" asp-action="Index" class="@(navController == "Shop" || navController == "Brand" ? "is-active" : "")">
+            <i class="fa-solid fa-compass" aria-hidden="true"></i>
+            <span>Shop</span>
+        </a>
+        <a href="#" data-lw-search-open>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Search</span>
+        </a>
+        <a asp-controller="Cart" asp-action="Index" class="@(navController == "Cart" ? "is-active" : "")">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            @await Component.InvokeAsync("CartBadge")
+            <span>Bag</span>
+        </a>
+        @if (isSignedInNav)
+        {
+            <a asp-controller="Account" asp-action="Profile" class="@(navController == "Account" || navController == "Order" ? "is-active" : "")">
+                <i class="fa-regular fa-user" aria-hidden="true"></i>
+                <span>Account</span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="@(navController == "Account" ? "is-active" : "")">
+                <i class="fa-regular fa-user" aria-hidden="true"></i>
+                <span>Sign in</span>
+            </a>
+        }
+    </nav>
+
+    <div class="lw-toast-host" id="lwToastHost" aria-live="polite"></div>
+
+    <script>
+        window.lwCanShop = @(User.IsInRole(LuxeWear.Domain.Constants.Roles.Admin) || User.IsInRole(LuxeWear.Domain.Constants.Roles.SuperAdmin) ? "false" : "true");
+    </script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/ds.js" asp-append-version="true"></script>
+    <script src="~/js/homepage-layout.js" asp-append-version="true"></script>
+    @if (TempData["Toast"] is string toast)
+    {
+        <script>window.lwToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(toast)));</script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(function (reg) {
+                if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                reg.update();
+            }).catch(function () { });
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                // Pick up new SW (auth-safe caching) once.
+                if (!window.__lwSwReloaded) {
+                    window.__lwSwReloaded = true;
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+@model PagedResult<OrderDto>
+@{
+    ViewData["Title"] = "Orders";
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Account</span>
+    <h1>Orders</h1>
+    @if (Model?.Items == null || !Model.Items.Any())
+    {
+        <p>No orders yet.</p>
+    }
+    else
+    {
+        <table class="lw-table">
+            <thead>
+                <tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var o in Model.Items)
+            {
+                <tr>
+                    <td>@o.OrderNumber</td>
+                    <td>@o.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td>@o.Status</td>
+                    <td>₹@o.TotalAmount.ToString("N0")</td>
+                    <td><a asp-action="Details" asp-route-id="@o.Id">View</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>

@@ -1,0 +1,70 @@
+@model ChatRoomDto
+@{
+    ViewData["Title"] = Model.Subject ?? "Chat Room";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@(Model.Subject ?? "Support Chat")</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <a asp-action="Index">Live Chat</a>
+            <span>/</span>
+            <span>Conversation</span>
+        </div>
+    </div>
+    <a asp-action="Index" class="admin-btn admin-btn-outline">Back to Rooms</a>
+</div>
+
+<div class="admin-card mb-3">
+    <div class="admin-card-body">
+        <div class="admin-d-flex admin-gap-2" style="flex-wrap:wrap">
+            <span class="admin-badge @(Model.Status == "Open" ? "success" : "secondary")">@Model.Status</span>
+            <span class="admin-text-muted">Customer: @Model.UserId</span>
+            @if (!string.IsNullOrEmpty(Model.AssignedAdminId))
+            {
+                <span class="admin-text-muted">Assigned: @Model.AssignedAdminId</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header"><h3 class="admin-card-title">Messages</h3></div>
+    <div class="admin-card-body" style="max-height:480px;overflow-y:auto">
+        @if (Model.Messages != null && Model.Messages.Any())
+        {
+            foreach (var m in Model.Messages)
+            {
+                <div class="mb-3" style="padding:0.75rem;border-radius:8px;background:#f8f9fa">
+                    <div class="admin-d-flex admin-justify-between admin-mb-1">
+                        <span class="admin-fw-bold">@m.SenderName</span>
+                        <small class="admin-text-muted">@m.SentAt.ToLocalTime().ToString("MMM dd, HH:mm")</small>
+                    </div>
+                    <div>@m.Content</div>
+                    @if (!string.IsNullOrEmpty(m.AttachmentUrl))
+                    {
+                        <a href="@m.AttachmentUrl" target="_blank" class="admin-text-muted"><i class="bi bi-paperclip"></i> Attachment</a>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="admin-empty">
+                <i class="bi bi-chat"></i>
+                <h3>No messages yet</h3>
+                <p>Send the first reply below.</p>
+            </div>
+        }
+    </div>
+    <div class="admin-card-body" style="border-top:1px solid #eee">
+        <form asp-action="SendMessage" method="post" class="admin-d-flex admin-gap-1">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="roomId" value="@Model.Id" />
+            <input type="text" name="content" class="admin-form-control" placeholder="Type your reply..." required style="flex:1" />
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-send"></i> Send</button>
+        </form>
+    </div>
+</div>

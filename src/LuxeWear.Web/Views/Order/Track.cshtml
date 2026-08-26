@@ -1,0 +1,31 @@
+@model OrderDetailDto?
+@{
+    ViewData["Title"] = "Track order";
+}
+<section class="lw-page">
+    <h1>Track order</h1>
+    <form method="get" class="lw-form" style="max-width:360px;margin-bottom:2rem">
+        <div class="field">
+            <label>Order number</label>
+            <input name="orderNumber" value="@Context.Request.Query["orderNumber"]" />
+        </div>
+        <button class="lw-btn lw-btn-primary" type="submit">Track</button>
+    </form>
+    @if (ViewBag.Error != null)
+    {
+        <p class="text-danger">@ViewBag.Error</p>
+    }
+    @if (Model != null)
+    {
+        <h2 style="font-family:var(--lw-font-display)">@Model.OrderNumber · @Model.Status</h2>
+        <ul class="lw-timeline">
+            @foreach (var t in Model.Timeline.OrderBy(x => x.ChangedAt))
+            {
+                <li>
+                    <strong>@t.Status</strong>
+                    <div class="meta">@t.ChangedAt.ToLocalTime().ToString("g")</div>
+                </li>
+            }
+        </ul>
+    }
+</section>

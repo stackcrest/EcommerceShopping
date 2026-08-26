@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Backup & Restore";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Backup & Restore</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Backup</span></div>
+    </div>
+</div>
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-database"></i>
+    <div>
+        Practical MVP backup: export website + theme settings as JSON. Full database restore should use SQL Server backups
+        (<code>BACKUP DATABASE</code> / Azure snapshots) outside this panel.
+    </div>
+</div>
+<div class="admin-stats-grid" style="grid-template-columns: repeat(5, 1fr);">
+    <div class="admin-stat-card"><div class="admin-stat-content"><div class="admin-stat-label">Products</div><div class="admin-stat-value" style="font-size:1.5rem">@ViewBag.ProductCount</div></div></div>
+    <div class="admin-stat-card"><div class="admin-stat-content"><div class="admin-stat-label">Orders</div><div class="admin-stat-value" style="font-size:1.5rem">@ViewBag.OrderCount</div></div></div>
+    <div class="admin-stat-card"><div class="admin-stat-content"><div class="admin-stat-label">Users</div><div class="admin-stat-value" style="font-size:1.5rem">@ViewBag.UserCount</div></div></div>
+    <div class="admin-stat-card"><div class="admin-stat-content"><div class="admin-stat-label">CMS Pages</div><div class="admin-stat-value" style="font-size:1.5rem">@ViewBag.PageCount</div></div></div>
+    <div class="admin-stat-card"><div class="admin-stat-content"><div class="admin-stat-label">Banners</div><div class="admin-stat-value" style="font-size:1.5rem">@ViewBag.BannerCount</div></div></div>
+</div>
+<div class="admin-card">
+    <div class="admin-card-body">
+        <h3 class="admin-card-title admin-mb-3">Export settings</h3>
+        <p class="admin-text-muted">Downloads a JSON file containing website settings, theme settings, and key entity counts.</p>
+        <form asp-action="ExportSettings" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-download"></i> Export JSON</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var products = Model.ResolveProducts();
+    if (!products.Any()) { return; }
+    var title = Model.ResolveTitle();
+    var layoutMobile = (Model.Section.Layout?.Mobile ?? "HORIZONTAL_SCROLL").ToUpperInvariant();
+    var isScroll = layoutMobile is "HORIZONTAL_SCROLL" or "CAROUSEL"
+        || (Model.Section.Layout?.Desktop ?? "").ToUpperInvariant() is "HORIZONTAL_SCROLL" or "CAROUSEL";
+}
+<section class="lw-section lw-fullbleed lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <div class="lw-collection-head">
+        <h2 class="lw-collection-title">@title</h2>
+        @if (Model.Section.ShowViewAll)
+        {
+            <a class="lw-view-all" href="@(Model.Section.ViewAllUrl ?? Url.Action("Index", "Shop"))">@(Model.Section.ViewAllText ?? "View all")</a>
+        }
+    </div>
+    @if (isScroll)
+    {
+        <div class="lw-screen-slider hp-slider" role="region" aria-label="@title carousel" @Html.Raw(Model.SliderDataAttributes())>
+            <div class="lw-screen-slider-track hp-slider-track">
+                @foreach (var p in products)
+                {
+                    <partial name="_ProductCard" model="p" />
+                }
+            </div>
+            @if (Model.Section.Slider?.ShowArrows == true)
+            {
+                <button type="button" class="hp-slider-nav hp-slider-prev" data-hp-prev aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="hp-slider-nav hp-slider-next" data-hp-next aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="lw-product-grid hp-grid">
+            @foreach (var p in products)
+            {
+                <partial name="_ProductCard" model="p" />
+            }
+        </div>
+    }
+</section>

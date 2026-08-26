@@ -1,0 +1,119 @@
+@model UserProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+    var display = string.IsNullOrWhiteSpace(Model.DisplayName)
+        ? $"{Model.FirstName} {Model.LastName}".Trim()
+        : Model.DisplayName!;
+    if (string.IsNullOrWhiteSpace(display)) display = Model.Email;
+    var initials = "SA";
+    if (!string.IsNullOrWhiteSpace(display))
+    {
+        var parts = display.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : display.Substring(0, Math.Min(2, display.Length)).ToUpperInvariant();
+    }
+    var photo = Model.ProfilePictureUrl;
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">My Profile</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Profile</span></div>
+    </div>
+    <a asp-action="ChangePassword" class="admin-btn admin-btn-outline"><i class="bi bi-key"></i> Change password</a>
+</div>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="admin-alert admin-alert-success admin-mb-3"><i class="bi bi-check-circle"></i><div>@ok</div></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="admin-alert admin-alert-danger admin-mb-3"><i class="bi bi-exclamation-triangle"></i><div>@err</div></div>
+}
+
+<form asp-action="Index" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="UserId" />
+    <input type="hidden" asp-for="Email" />
+    <input type="hidden" asp-for="ProfilePictureUrl" />
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="admin-card">
+                <div class="admin-card-body text-center">
+                    <div class="admin-profile-photo" data-profile-photo>
+                        @if (!string.IsNullOrWhiteSpace(photo))
+                        {
+                            <img src="@photo" alt="@display" data-profile-preview />
+                        }
+                        else
+                        {
+                            <span class="admin-profile-initials" data-profile-initials>@initials</span>
+                            <img src="" alt="" data-profile-preview hidden />
+                        }
+                    </div>
+                    <div class="admin-fw-medium admin-mt-2">@display</div>
+                    <div class="admin-text-muted" style="font-size:0.85rem">@Model.Email</div>
+                    <label class="admin-btn admin-btn-outline admin-mt-3" style="cursor:pointer">
+                        <i class="bi bi-camera"></i> Upload photo
+                        <input type="file" name="profileImage" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-profile-file />
+                    </label>
+                    <p class="admin-text-muted admin-mt-2" style="font-size:0.78rem;margin:0">JPG, PNG, WEBP or GIF · max 3 MB</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="admin-card">
+                <div class="admin-card-header"><h3 class="admin-card-title">Personal details</h3></div>
+                <div class="admin-card-body">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Email</label>
+                        <input class="admin-form-control" value="@Model.Email" disabled />
+                    </div>
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="FirstName">First name</label>
+                            <input class="admin-form-control" asp-for="FirstName" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="LastName">Last name</label>
+                            <input class="admin-form-control" asp-for="LastName" />
+                        </div>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label" asp-for="DisplayName">Display name</label>
+                        <input class="admin-form-control" asp-for="DisplayName" />
+                    </div>
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="PhoneNumber">Phone</label>
+                            <input class="admin-form-control" asp-for="PhoneNumber" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="WhatsAppNumber">WhatsApp</label>
+                            <input class="admin-form-control" asp-for="WhatsAppNumber" />
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+                    <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg"></i> Save profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+(function () {
+  var input = document.querySelector('[data-profile-file]');
+  var preview = document.querySelector('[data-profile-preview]');
+  var initials = document.querySelector('[data-profile-initials]');
+  if (!input || !preview) return;
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+    if (initials) initials.hidden = true;
+  });
+})();
+</script>

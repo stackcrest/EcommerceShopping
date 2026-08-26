@@ -1,0 +1,31 @@
+@model CategoryDto
+@{
+    ViewData["Title"] = "Add Category";
+    var parents = ViewBag.ParentCategories as List<CategoryDto> ?? new List<CategoryDto>();
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Add Category</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <a asp-action="Index">Categories</a>
+            <span>/</span>
+            <span>Create</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <partial name="_CategoryForm" model="Model" />
+            <div class="admin-d-flex admin-gap-1" style="margin-top:1.5rem">
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg"></i> Create Category</button>
+                <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

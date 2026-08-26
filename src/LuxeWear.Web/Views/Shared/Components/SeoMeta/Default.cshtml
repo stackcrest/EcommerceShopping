@@ -1,0 +1,68 @@
+@model LuxeWear.Web.ViewComponents.SeoMetaModel
+<title>@Model.Title</title>
+<meta name="description" content="@Model.Description" />
+@if (!string.IsNullOrWhiteSpace(Model.Keywords))
+{
+    <meta name="keywords" content="@Model.Keywords" />
+}
+<meta name="robots" content="@Model.Robots" />
+@if (!string.IsNullOrWhiteSpace(Model.CanonicalUrl))
+{
+    <link rel="canonical" href="@Model.CanonicalUrl" />
+}
+@if (!string.IsNullOrWhiteSpace(Model.GoogleSiteVerification))
+{
+    <meta name="google-site-verification" content="@Model.GoogleSiteVerification" />
+}
+@if (!string.IsNullOrWhiteSpace(Model.BingSiteVerification))
+{
+    <meta name="msvalidate.01" content="@Model.BingSiteVerification" />
+}
+
+<meta property="og:type" content="@Model.OgType" />
+<meta property="og:site_name" content="@Model.OgSiteName" />
+<meta property="og:title" content="@Model.Title" />
+<meta property="og:description" content="@Model.Description" />
+@if (!string.IsNullOrWhiteSpace(Model.OgImage))
+{
+    <meta property="og:image" content="@Model.OgImage" />
+}
+@if (!string.IsNullOrWhiteSpace(Model.CanonicalUrl))
+{
+    <meta property="og:url" content="@Model.CanonicalUrl" />
+}
+
+<meta name="twitter:card" content="@Model.TwitterCard" />
+<meta name="twitter:title" content="@Model.Title" />
+<meta name="twitter:description" content="@Model.Description" />
+@if (!string.IsNullOrWhiteSpace(Model.TwitterHandle))
+{
+    <meta name="twitter:site" content="@($"@{Model.TwitterHandle.TrimStart('@')}")" />
+}
+@if (!string.IsNullOrWhiteSpace(Model.OgImage))
+{
+    <meta name="twitter:image" content="@Model.OgImage" />
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.GoogleAnalyticsId))
+{
+    <script async src="https://www.googletagmanager.com/gtag/js?id=@Model.GoogleAnalyticsId"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', '@Model.GoogleAnalyticsId');
+    </script>
+}
+@if (!string.IsNullOrWhiteSpace(Model.FacebookPixelId))
+{
+    <script>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '@Model.FacebookPixelId');
+        fbq('track', 'PageView');
+    </script>
+}

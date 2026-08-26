@@ -1,0 +1,152 @@
+@model WhatsAppSettingsDto
+@{
+    ViewData["Title"] = "WhatsApp Integration";
+    var previewLink = Model.BuildDeepLink("Demo Customer", "demo@luxewear.com");
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">WhatsApp Integration</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>WhatsApp</span></div>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="admin-alert admin-alert-success admin-mb-3"><i class="bi bi-check-circle"></i><div>@ok</div></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="admin-alert admin-alert-danger admin-mb-3"><i class="bi bi-exclamation-triangle"></i><div>@err</div></div>
+}
+
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-whatsapp"></i>
+    <div>
+        Connect storefront visitors to your business WhatsApp. Guests and signed-in customers can open a chat with a prefilled message.
+        Use the full number with country code and no <code>+</code> (example: <code>919876543210</code>).
+    </div>
+</div>
+
+<form method="post" asp-action="Index">
+    @Html.AntiForgeryToken()
+    <div class="admin-split">
+        <div class="admin-split__main">
+            <div class="admin-card admin-mb-3">
+                <div class="admin-card-header"><h3 class="admin-card-title">Connection</h3></div>
+                <div class="admin-card-body">
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="Enabled">Enable WhatsApp</label>
+                            <select class="admin-form-control admin-form-select" asp-for="Enabled">
+                                <option value="true">Enabled</option>
+                                <option value="false">Disabled</option>
+                            </select>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="ShowForGuests">Show for guests</label>
+                            <select class="admin-form-control admin-form-select" asp-for="ShowForGuests">
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="ShowForLoggedIn">Show for logged-in users</label>
+                            <select class="admin-form-control admin-form-select" asp-for="ShowForLoggedIn">
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                        <div class="admin-form-group admin-form-group--wide">
+                            <label class="admin-form-label" asp-for="PhoneNumber">Business WhatsApp number</label>
+                            <input class="admin-form-control" asp-for="PhoneNumber" placeholder="919876543210" inputmode="numeric" />
+                            <small class="admin-text-muted">Digits only, include country code.</small>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="DisplayName">Display name</label>
+                            <input class="admin-form-control" asp-for="DisplayName" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="FabLabel">Button label</label>
+                            <input class="admin-form-control" asp-for="FabLabel" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" asp-for="OpenInNewTab">Open in new tab</label>
+                            <select class="admin-form-control admin-form-select" asp-for="OpenInNewTab">
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header"><h3 class="admin-card-title">Messages</h3></div>
+                <div class="admin-card-body">
+                    <div class="admin-form-row">
+                        <div class="admin-form-group admin-form-group--wide">
+                            <label class="admin-form-label" asp-for="DefaultMessage">Guest message</label>
+                            <textarea class="admin-form-control" asp-for="DefaultMessage" rows="3"></textarea>
+                        </div>
+                        <div class="admin-form-group admin-form-group--wide">
+                            <label class="admin-form-label" asp-for="LoggedInMessageTemplate">Logged-in message template</label>
+                            <textarea class="admin-form-control" asp-for="LoggedInMessageTemplate" rows="3"></textarea>
+                            <small class="admin-text-muted">Tokens: <code>{Name}</code>, <code>{Email}</code></small>
+                        </div>
+                        <div class="admin-form-group admin-form-group--wide">
+                            <label class="admin-form-label" asp-for="ContactPageText">Contact page text</label>
+                            <textarea class="admin-form-control" asp-for="ContactPageText" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+                    <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-save"></i> Save WhatsApp settings</button>
+                </div>
+            </div>
+        </div>
+
+        <aside class="admin-split__aside">
+            <div class="admin-card admin-mb-3">
+                <div class="admin-card-header"><h3 class="admin-card-title">Status</h3></div>
+                <div class="admin-card-body">
+                    @if (Model.IsConfigured)
+                    {
+                        <span class="admin-badge success">Ready</span>
+                        <p class="admin-mt-2 admin-mb-0">Widget will appear for
+                            @(Model.ShowForGuests && Model.ShowForLoggedIn ? "guests and signed-in users"
+                                : Model.ShowForGuests ? "guests only"
+                                : Model.ShowForLoggedIn ? "signed-in users only"
+                                : "no audiences — enable at least one audience").
+                        </p>
+                    }
+                    else if (Model.Enabled)
+                    {
+                        <span class="admin-badge warning">Incomplete</span>
+                        <p class="admin-mt-2 admin-mb-0">Enabled, but phone number is missing.</p>
+                    }
+                    else
+                    {
+                        <span class="admin-badge secondary">Disabled</span>
+                        <p class="admin-mt-2 admin-mb-0">Turn on Enable WhatsApp and save a business number to go live.</p>
+                    }
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header"><h3 class="admin-card-title">Test link</h3></div>
+                <div class="admin-card-body">
+                    @if (!string.IsNullOrWhiteSpace(previewLink))
+                    {
+                        <p class="admin-text-muted" style="word-break:break-all;font-size:0.82rem">@previewLink</p>
+                        <a class="admin-btn admin-btn-outline" href="@previewLink" target="_blank" rel="noopener">
+                            <i class="bi bi-whatsapp"></i> Open test chat
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="admin-text-muted admin-mb-0">Save a phone number to generate a test WhatsApp link.</p>
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</form>

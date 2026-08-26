@@ -1,0 +1,12 @@
+@model LuxeWear.Web.ViewComponents.WhatsAppFabModel
+<a class="lw-fab lw-fab-whatsapp"
+   href="@Model.Href"
+   aria-label="@Model.DisplayName"
+   title="@Model.DisplayName"
+   @if (Model.OpenInNewTab)
+   {
+       <text>target="_blank" rel="noopener noreferrer"</text>
+   }>
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+    <span>@Model.Label</span>
+</a>

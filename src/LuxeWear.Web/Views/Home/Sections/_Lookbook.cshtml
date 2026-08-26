@@ -1,0 +1,43 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var home = Model.Home;
+    var heroImage = home.HeroBanners.FirstOrDefault()?.ImageUrl
+        ?? "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1600&q=80";
+    var lookbookImages = home.HeroBanners
+        .Select(b => b.ImageUrl)
+        .Where(u => !string.IsNullOrWhiteSpace(u))
+        .Concat(home.FeaturedProducts.Select(p => p.PrimaryImageUrl).Where(u => !string.IsNullOrWhiteSpace(u))!)
+        .Concat(home.PromoBanners.Select(b => b.ImageUrl).Where(u => !string.IsNullOrWhiteSpace(u)))
+        .Distinct()
+        .Take(12)
+        .ToList();
+    if (!lookbookImages.Any()) lookbookImages.Add(heroImage);
+    var sl = Model.Section.Slider;
+}
+<section class="lw-lookbook hp-section"
+         data-lw-marquee
+         data-marquee-slow="18"
+         data-marquee-fast="55"
+         data-marquee-period="14"
+         role="region"
+         aria-label="@Model.ResolveTitle()"
+         style="@Model.SectionStyle()"
+         data-hp-section="@Model.Section.Id"
+         @Html.Raw(Model.SliderDataAttributes())>
+    <div class="lw-marquee-viewport">
+        <div class="lw-marquee-track" data-lw-marquee-track>
+            @foreach (var src in lookbookImages)
+            {
+                <div class="lw-lookbook-slide">
+                    <img src="@src" alt="" loading="lazy" />
+                </div>
+            }
+        </div>
+    </div>
+    @if (sl?.AutoPlay != false)
+    {
+        <button type="button" class="lw-marquee-pause" data-lw-marquee-pause aria-pressed="false" aria-label="Pause carousel">
+            <i class="fa-solid fa-pause" aria-hidden="true"></i>
+        </button>
+    }
+</section>

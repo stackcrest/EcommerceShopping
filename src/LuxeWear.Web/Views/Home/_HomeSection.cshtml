@@ -1,0 +1,59 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@using LuxeWear.Application.DTOs.Cms
+@{
+    var type = Model.Section.SectionType?.ToUpperInvariant() ?? "";
+}
+@switch (type)
+{
+    case HomePageSectionTypes.HeroCinema:
+        <partial name="Sections/_HeroCinema" model="Model" />
+        break;
+    case HomePageSectionTypes.LookbookMarquee:
+        <partial name="Sections/_Lookbook" model="Model" />
+        break;
+    case HomePageSectionTypes.TrustBar:
+        <partial name="Sections/_TrustBar" model="Model" />
+        break;
+    case HomePageSectionTypes.Collections:
+    case HomePageSectionTypes.Categories:
+        <partial name="Sections/_Collections" model="Model" />
+        break;
+    case HomePageSectionTypes.ProductSection:
+        <partial name="Sections/_ProductSection" model="Model" />
+        break;
+    case HomePageSectionTypes.CategoryProductGroups:
+        <partial name="Sections/_CategoryGroups" model="Model" />
+        break;
+    case HomePageSectionTypes.Brands:
+        <partial name="Sections/_Brands" model="Model" />
+        break;
+    case HomePageSectionTypes.PromoBanner:
+        <partial name="Sections/_PromoBanner" model="Model" />
+        break;
+    case HomePageSectionTypes.PromoBand:
+        <partial name="Sections/_PromoBand" model="Model" />
+        break;
+    case HomePageSectionTypes.Testimonials:
+        <partial name="Sections/_Testimonials" model="Model" />
+        break;
+    case HomePageSectionTypes.Blog:
+        <partial name="Sections/_Blog" model="Model" />
+        break;
+    case HomePageSectionTypes.Newsletter:
+        <partial name="Sections/_Newsletter" model="Model" />
+        break;
+    case HomePageSectionTypes.Faq:
+        <partial name="Sections/_Faq" model="Model" />
+        break;
+    case HomePageSectionTypes.Banner:
+        <partial name="Sections/_StaticBanner" model="Model" />
+        break;
+    case HomePageSectionTypes.CustomHtml:
+        if (!string.IsNullOrWhiteSpace(Model.Section.CustomHtml))
+        {
+            <section class="lw-section lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+                @Html.Raw(Model.Section.CustomHtml)
+            </section>
+        }
+        break;
+}

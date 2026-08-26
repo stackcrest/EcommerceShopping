@@ -1,0 +1,73 @@
+@model IReadOnlyList<BannerDto>
+@{
+    ViewData["Title"] = "Banners & Sliders";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Banners & Sliders</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Banners</span></div>
+    </div>
+    <a asp-action="Create" class="admin-btn admin-btn-primary"><i class="bi bi-plus-lg"></i> New Banner</a>
+</div>
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Preview</th>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Media</th>
+                    <th>Link</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th style="width:140px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Any())
+            {
+                foreach (var b in Model)
+                {
+                    var mediaLabel = !string.IsNullOrWhiteSpace(b.VideoUrl)
+                        ? "Video"
+                        : (LuxeWear.Web.Helpers.BannerMediaHelper.LooksLikeGif(b.MobileImageUrl ?? b.ImageUrl) ? "GIF" : "Image");
+                    var thumb = b.MobileImageUrl ?? b.ImageUrl;
+                    <tr>
+                        <td style="width:72px">
+                            @if (!string.IsNullOrWhiteSpace(b.VideoUrl))
+                            {
+                                <video muted playsinline src="@b.VideoUrl" style="width:56px;height:56px;object-fit:cover;border-radius:8px;background:#111"></video>
+                            }
+                            else if (!string.IsNullOrWhiteSpace(thumb))
+                            {
+                                <img src="@thumb" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px" />
+                            }
+                        </td>
+                        <td class="admin-fw-medium">@b.Title</td>
+                        <td><span class="admin-badge secondary">@b.Type</span></td>
+                        <td><span class="admin-badge secondary">@mediaLabel</span></td>
+                        <td><code>@b.LinkUrl</code></td>
+                        <td>@b.DisplayOrder</td>
+                        <td><span class="admin-badge @(b.IsActive ? "success" : "secondary")">@(b.IsActive ? "Active" : "Inactive")</span></td>
+                        <td>
+                            <div class="admin-d-flex admin-gap-1">
+                                <a asp-action="Edit" asp-route-id="@b.Id" class="admin-btn admin-btn-outline admin-btn-sm"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this banner?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="8" class="admin-text-muted text-center" style="padding:2rem">No banners yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

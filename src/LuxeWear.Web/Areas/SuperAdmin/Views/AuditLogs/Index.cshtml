@@ -1,0 +1,33 @@
+@model List<AuditLog>
+@{
+    ViewData["Title"] = "Audit Logs";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Audit Logs</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Audit Logs</span></div>
+    </div>
+</div>
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr><th>Time</th><th>Action</th><th>Entity</th><th>User</th><th>IP</th></tr></thead>
+            <tbody>
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td>@log.Timestamp.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td class="admin-fw-medium">@log.Action</td>
+                    <td>@log.EntityName @(log.EntityId)</td>
+                    <td>@(log.UserId ?? "—")</td>
+                    <td>@(log.IpAddress ?? "—")</td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="admin-text-muted text-center" style="padding:2rem">No audit logs recorded yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

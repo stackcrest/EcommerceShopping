@@ -1,0 +1,6 @@
+@model LuxeWear.Web.ViewComponents.BrandingModel
+<p class="lw-footer-brand">@Model.StoreName</p>
+@if (!string.IsNullOrWhiteSpace(Model.Tagline))
+{
+    <p class="lw-footer-tag">@Model.Tagline</p>
+}

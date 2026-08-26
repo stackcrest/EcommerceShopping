@@ -1,0 +1,28 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var groups = Model.Home.FeaturedProducts
+        .Where(p => !string.IsNullOrWhiteSpace(p.CategoryName))
+        .GroupBy(p => p.CategoryName!)
+        .Take(Math.Max(1, Model.Section.MaxGroups))
+        .ToList();
+    if (!groups.Any()) { return; }
+    var perGroup = Math.Max(1, Model.Section.ProductsToShow);
+}
+@foreach (var group in groups)
+{
+    <section class="lw-section lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id-@group.Key">
+        <div class="lw-collection-head">
+            <h2 class="lw-collection-title">@group.Key</h2>
+            @if (Model.Section.ShowViewAll)
+            {
+                <a class="lw-view-all" href="@(Model.Section.ViewAllUrl ?? Url.Action("Index", "Shop"))">@(Model.Section.ViewAllText ?? "View all")</a>
+            }
+        </div>
+        <div class="lw-product-grid hp-grid">
+            @foreach (var p in group.Take(perGroup))
+            {
+                <partial name="_ProductCard" model="p" />
+            }
+        </div>
+    </section>
+}

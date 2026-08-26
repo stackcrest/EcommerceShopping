@@ -1,0 +1,67 @@
+@model CategoryDto
+@{
+    var parents = ViewBag.ParentCategories as List<CategoryDto> ?? new List<CategoryDto>();
+}
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="admin-form-label">Name</label>
+        <input asp-for="Name" class="admin-form-control" required />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Slug" class="admin-form-label">Slug</label>
+        <input asp-for="Slug" class="admin-form-control" placeholder="auto-generated if empty" />
+    </div>
+    <div class="col-md-12">
+        <label asp-for="Description" class="admin-form-label">Description</label>
+        <textarea asp-for="Description" class="admin-form-control" rows="3"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ParentCategoryId" class="admin-form-label">Parent Category</label>
+        <select asp-for="ParentCategoryId" class="admin-form-control admin-form-select">
+            <option value="">— None (root) —</option>
+            @foreach (var p in parents)
+            {
+                <option value="@p.Id" selected="@(Model.ParentCategoryId == p.Id)">@p.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DisplayOrder" class="admin-form-label">Display Order</label>
+        <input asp-for="DisplayOrder" class="admin-form-control" type="number" />
+    </div>
+    <div class="col-md-3 admin-d-flex admin-gap-2" style="align-items:center;padding-top:1.5rem">
+        <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+            <input asp-for="IsActive" type="checkbox" /> Active
+        </label>
+        <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+            <input asp-for="IsFeatured" type="checkbox" /> Featured
+        </label>
+    </div>
+
+    <div class="col-12"><hr class="admin-mb-0" style="border-color:var(--admin-border)" /></div>
+    <div class="col-md-6">
+        <label class="admin-form-label">Image</label>
+        <input class="admin-form-control" type="file" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" data-catalog-preview="catImagePreview" />
+        <label asp-for="ImageUrl" class="admin-form-label admin-mt-2">Or paste image URL</label>
+        <input asp-for="ImageUrl" class="admin-form-control" placeholder="https://… or /uploads/…" data-catalog-url="catImagePreview" />
+        <div class="admin-media-preview" data-catalog-preview-box="catImagePreview">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="Image preview" />
+            }
+        </div>
+    </div>
+    <div class="col-md-6">
+        <label class="admin-form-label">Banner image</label>
+        <input class="admin-form-control" type="file" name="bannerFile" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" data-catalog-preview="catBannerPreview" />
+        <label asp-for="BannerUrl" class="admin-form-label admin-mt-2">Or paste banner URL</label>
+        <input asp-for="BannerUrl" class="admin-form-control" placeholder="https://… or /uploads/…" data-catalog-url="catBannerPreview" />
+        <div class="admin-media-preview" data-catalog-preview-box="catBannerPreview">
+            @if (!string.IsNullOrWhiteSpace(Model.BannerUrl))
+            {
+                <img src="@Model.BannerUrl" alt="Banner preview" />
+            }
+        </div>
+    </div>
+</div>

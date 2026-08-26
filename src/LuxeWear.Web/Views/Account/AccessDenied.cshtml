@@ -1,0 +1,36 @@
+@using LuxeWear.Domain.Constants
+@{
+    ViewData["Title"] = "Access denied";
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Security</span>
+    <h1>Access denied</h1>
+    <p>Your account doesn’t have permission for this area.</p>
+    <p class="meta">Admin access requires an Admin or SuperAdmin role. Demo accounts:</p>
+    <ul>
+        <li><strong>Admin</strong> — admin@luxewear.com / Admin@12345!</li>
+        <li><strong>SuperAdmin</strong> — superadmin@luxewear.com / Admin@12345!</li>
+    </ul>
+    <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem">
+        @if (User.IsInRole(Roles.SuperAdmin))
+        {
+            <a class="lw-btn lw-btn-primary" asp-area="SuperAdmin" asp-controller="Dashboard" asp-action="Index">Go to SuperAdmin</a>
+        }
+        else if (User.IsInRole(Roles.Admin))
+        {
+            <a class="lw-btn lw-btn-primary" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Go to Admin</a>
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button class="lw-btn lw-btn-primary" type="submit">Sign out &amp; try another account</button>
+            </form>
+        }
+        else
+        {
+            <a class="lw-btn lw-btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Admin">Sign in</a>
+        }
+        <a class="lw-btn lw-btn-ghost" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+    </div>
+</section>

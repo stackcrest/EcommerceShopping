@@ -1,0 +1,58 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+<section class="lw-faq lw-reveal hp-section" aria-labelledby="faq-heading-@Model.Section.Id" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <h2 id="faq-heading-@Model.Section.Id" class="lw-faq-heading">@Model.ResolveTitle()</h2>
+    <div class="lw-tabs" role="tablist">
+        <button type="button" class="lw-tab is-active" data-tab="fit">Fit</button>
+        <button type="button" class="lw-tab" data-tab="delivery">Delivery</button>
+        <button type="button" class="lw-tab" data-tab="orders">Orders</button>
+        <button type="button" class="lw-tab" data-tab="care">Care</button>
+    </div>
+    <div data-tab-panel="fit">
+        <div class="lw-accordion">
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="true">How do I find my size? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Each product page lists available sizes. If you are between sizes, size up for structured pieces and ask Concierge for a measurement check.</div></div></div>
+            </div>
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="false">Do pieces run true to size? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Most LuxeWear silhouettes are true to size. Soft knits may have slight ease; outerwear is cut for layering.</div></div></div>
+            </div>
+        </div>
+    </div>
+    <div data-tab-panel="delivery" hidden>
+        <div class="lw-accordion">
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="true">When will my order arrive? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Standard delivery is typically 3–7 business days after dispatch. You will receive tracking once the parcel leaves our atelier.</div></div></div>
+            </div>
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="false">Is shipping free? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Complimentary shipping applies on orders over ₹999. Smaller orders show shipping at checkout.</div></div></div>
+            </div>
+        </div>
+    </div>
+    <div data-tab-panel="orders" hidden>
+        <div class="lw-accordion">
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="true">Can I change or cancel an order? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Contact Concierge as soon as possible. We can adjust unshipped orders; once dispatched, please use the returns process.</div></div></div>
+            </div>
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="false">How do I track my parcel? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Sign in to Orders, or use Track an order with your order number and email.</div></div></div>
+            </div>
+        </div>
+    </div>
+    <div data-tab-panel="care" hidden>
+        <div class="lw-accordion">
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="true">How should I care for garments? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Follow the care label on each piece. When in doubt, dry clean structured and delicate fabrics.</div></div></div>
+            </div>
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="false">What is your returns window? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <div class="lw-accordion-panel"><div><div class="lw-accordion-body">Unworn items with tags may be returned within 7 days of delivery in original packaging.</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>

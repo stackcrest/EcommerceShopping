@@ -1,0 +1,42 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var title = Model.ResolveTitle();
+    var take = Math.Max(1, Model.Section.ProductsToShow);
+    var collections = Model.Home.FeaturedCollections.Take(take).ToList();
+    var categories = Model.Home.FeaturedCategories.Take(take).ToList();
+    var useCollections = collections.Any();
+    if (!useCollections && !categories.Any()) { return; }
+}
+<section class="lw-section lw-fullbleed lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <div class="lw-collection-head">
+        <h2 class="lw-collection-title">@(useCollections ? title : (string.IsNullOrWhiteSpace(title) || title == "Seasonal edits" ? "Departments" : title))</h2>
+        @if (Model.Section.ShowViewAll)
+        {
+            <a class="lw-view-all" href="@(Model.Section.ViewAllUrl ?? Url.Action("Index", "Shop"))">@(Model.Section.ViewAllText ?? "Shop all")</a>
+        }
+    </div>
+    <div class="lw-edits-grid lw-edits-grid-screen hp-grid">
+        @if (useCollections)
+        {
+            foreach (var col in collections)
+            {
+                var img = col.ImageUrl ?? col.BannerUrl ?? "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80";
+                <a class="lw-edit-tile" asp-controller="Shop" asp-action="Collection" asp-route-slug="@col.Slug">
+                    <img src="@img" alt="@col.Name" loading="lazy" />
+                    <span>@col.Name</span>
+                </a>
+            }
+        }
+        else
+        {
+            foreach (var cat in categories)
+            {
+                var img = cat.ImageUrl ?? "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80";
+                <a class="lw-edit-tile" asp-controller="Shop" asp-action="Category" asp-route-slug="@cat.Slug">
+                    <img src="@img" alt="@cat.Name" loading="lazy" />
+                    <span>@cat.Name</span>
+                </a>
+            }
+        }
+    </div>
+</section>

@@ -1,0 +1,267 @@
+@model PagedResult<OrderDto>
+@{
+    ViewData["Title"] = "Orders";
+    var search = ViewBag.Search as string ?? "";
+    var statusFilter = ViewBag.StatusFilter as string ?? "";
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Orders</h2>
+        <div class="admin-breadcrumb">
+            <a href="/Admin">Home</a>
+            <span>/</span>
+            <span>Orders</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a href="/Admin/Orders/Export" class="admin-btn admin-btn-outline">
+            <i class="bi bi-download"></i> Export
+        </a>
+        <a href="/Admin/Orders/Tracking" class="admin-btn admin-btn-primary">
+            <i class="bi bi-kanban"></i> Tracking Board
+        </a>
+    </div>
+</div>
+
+<!-- Stats Summary -->
+<div class="admin-stats-grid" style="grid-template-columns: repeat(5, 1fr);">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon warning">
+            <i class="bi bi-clock"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Pending</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@(ViewBag.PendingCount ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon info">
+            <i class="bi bi-gear"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Processing</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@(ViewBag.ProcessingCount ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon primary">
+            <i class="bi bi-truck"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Shipped</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@(ViewBag.ShippedCount ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon success">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Delivered</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@(ViewBag.DeliveredCount ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon danger">
+            <i class="bi bi-x-circle"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Cancelled</div>
+            <div class="admin-stat-value" style="font-size:1.5rem">@(ViewBag.CancelledCount ?? 0)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Card -->
+<div class="admin-card">
+    <div class="admin-filters">
+        <form method="get" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap;flex:1">
+            <div style="position:relative;flex:1;min-width:200px;max-width:300px;">
+                <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--admin-text-muted)"></i>
+                <input name="search" value="@search" placeholder="Search order number..." class="admin-form-control" style="padding-left:36px" />
+            </div>
+            <select name="status" class="admin-form-control admin-form-select" style="width:auto;min-width:150px">
+                <option value="">All Status</option>
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    <option value="@status" selected="@(statusFilter == status.ToString())">@status</option>
+                }
+            </select>
+            <select name="payment" class="admin-form-control admin-form-select" style="width:auto;min-width:150px">
+                <option value="">All Payments</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+            </select>
+            <input type="date" name="dateFrom" class="admin-form-control" style="width:auto" placeholder="From" />
+            <input type="date" name="dateTo" class="admin-form-control" style="width:auto" placeholder="To" />
+            <button type="submit" class="admin-btn admin-btn-primary">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+            @if (!string.IsNullOrEmpty(search) || !string.IsNullOrEmpty(statusFilter))
+            {
+                <a href="/Admin/Orders" class="admin-btn admin-btn-outline">
+                    <i class="bi bi-x-lg"></i> Clear
+                </a>
+            }
+        </form>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Update Status</th>
+                    <th style="width:100px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model?.Items != null && Model.Items.Any())
+                {
+                    foreach (var o in Model.Items)
+                    {
+                        var statusClass = o.Status switch
+                        {
+                            OrderStatus.Placed => "warning",
+                            OrderStatus.PaymentReceived => "info",
+                            OrderStatus.Processing => "info",
+                            OrderStatus.Packed => "info",
+                            OrderStatus.Shipped => "primary",
+                            OrderStatus.OutForDelivery => "primary",
+                            OrderStatus.Delivered => "success",
+                            OrderStatus.Cancelled => "danger",
+                            OrderStatus.Returned => "danger",
+                            OrderStatus.Refunded => "secondary",
+                            _ => "secondary"
+                        };
+                        var paymentClass = o.PaymentStatus switch
+                        {
+                            PaymentStatus.Captured => "success",
+                            PaymentStatus.Pending => "warning",
+                            PaymentStatus.Failed => "danger",
+                            PaymentStatus.Refunded => "secondary",
+                            _ => "secondary"
+                        };
+                        <tr>
+                            <td>
+                                <div>
+                                    <span class="admin-fw-bold">#@o.OrderNumber</span>
+                                    <br />
+                                    <small class="admin-text-muted">@o.Id.ToString().Substring(0, 8)...</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <span class="admin-fw-medium">User</span>
+                                    <br />
+                                    <small class="admin-text-muted">@(o.UserId.Length > 12 ? o.UserId.Substring(0, 12) + "..." : o.UserId)</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <span>@o.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</span>
+                                    <br />
+                                    <small class="admin-text-muted">@o.CreatedAt.ToLocalTime().ToString("hh:mm tt")</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="admin-badge @paymentClass">@o.PaymentStatus</span>
+                            </td>
+                            <td>
+                                <div class="admin-order-status">
+                                    <span class="admin-order-status-dot @statusClass.ToLower()"></span>
+                                    <span class="admin-badge @statusClass">@o.Status</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="admin-fw-bold">₹@o.TotalAmount.ToString("N0")</span>
+                            </td>
+                            <td>
+                                <form asp-action="UpdateStatus" method="post" class="admin-d-flex admin-gap-1" style="flex-wrap:nowrap">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@o.Id" />
+                                    <select name="status" class="admin-form-control admin-form-select" style="width:auto;min-width:130px;padding:0.4rem 2rem 0.4rem 0.6rem;font-size:0.8rem">
+                                        @foreach (var status in Enum.GetValues<OrderStatus>())
+                                        {
+                                            <option value="@status" selected="@(o.Status == status)">@status</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a href="/Admin/Orders/Details/@o.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="/Admin/Orders/Invoice/@o.Id" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Invoice">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8">
+                            <div class="admin-empty">
+                                <i class="bi bi-receipt"></i>
+                                <h3>No orders found</h3>
+                                <p>@(string.IsNullOrEmpty(search) ? "Orders will appear here once customers start purchasing." : "Try adjusting your search or filters.")</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model is { TotalPages: > 1 })
+    {
+        <div class="admin-pagination">
+            <div class="admin-pagination-info">
+                Showing @((Model.Page - 1) * Model.PageSize + 1) to @Math.Min(Model.Page * Model.PageSize, Model.TotalCount) of @Model.TotalCount orders
+            </div>
+            <div class="admin-pagination-nav">
+                @if (Model.Page > 1)
+                {
+                    <a href="/Admin/Orders?page=@(Model.Page - 1)&search=@search&status=@statusFilter">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                }
+                @for (int i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+                {
+                    if (i == Model.Page)
+                    {
+                        <span class="active">@i</span>
+                    }
+                    else
+                    {
+                        <a href="/Admin/Orders?page=@i&search=@search&status=@statusFilter">@i</a>
+                    }
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a href="/Admin/Orders?page=@(Model.Page + 1)&search=@search&status=@statusFilter">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

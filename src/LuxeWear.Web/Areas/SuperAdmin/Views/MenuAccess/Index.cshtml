@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Menu Access";
+    var roles = ViewBag.Roles as List<ApplicationRole> ?? new();
+    var selectedRole = ViewBag.SelectedRole as string ?? "Admin";
+    var sections = ViewBag.Sections as IReadOnlyList<(string Key, string Name, string Area, string Icon)> ?? Array.Empty<(string, string, string, string)>();
+    var access = ViewBag.Access as Dictionary<string, (bool CanRead, bool CanWrite)> ?? new();
+    var isSuperAdminRole = string.Equals(selectedRole, "SuperAdmin", StringComparison.OrdinalIgnoreCase);
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Menu Access</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Menu Access</span></div>
+    </div>
+</div>
+
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-shield-lock"></i>
+    <div>
+        Control which sidebar sections each role can open. SuperAdmin always retains full access.
+        Content items like <strong>Banners &amp; Sliders</strong> and <strong>Blog</strong> appear under
+        <strong>Admin → Content</strong> when granted to the Admin role.
+        After saving, ask Admin users to <strong>sign out and sign in again</strong> so permissions refresh.
+    </div>
+</div>
+
+<div class="admin-card admin-mb-3">
+    <div class="admin-card-body">
+        <form method="get" class="admin-d-flex admin-gap-2 admin-align-center">
+            <label class="admin-form-label admin-mb-0">Role</label>
+            <select name="role" class="admin-form-control admin-form-select" style="max-width:240px" onchange="this.form.submit()">
+                @foreach (var r in roles)
+                {
+                    <option value="@r.Name" selected="@(r.Name == selectedRole)">@r.Name</option>
+                }
+            </select>
+        </form>
+    </div>
+</div>
+
+@if (isSuperAdminRole)
+{
+    <div class="admin-alert admin-alert-warning">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>SuperAdmin always has full platform access. Select Admin or another role to edit permissions.</div>
+    </div>
+}
+else
+{
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3 class="admin-card-title">Access for <strong>@selectedRole</strong></h3>
+            <span class="admin-badge secondary">@sections.Count sections</span>
+        </div>
+        <form asp-action="Save" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="roleName" value="@selectedRole" />
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th>Area</th>
+                            <th class="text-center" style="width:100px">Read</th>
+                            <th class="text-center" style="width:100px">Write</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var menuSection in sections)
+                    {
+                        var rights = access.TryGetValue(menuSection.Key, out var a) ? a : (false, false);
+                        <tr>
+                            <td>
+                                <i class="bi bi-@menuSection.Icon me-2"></i>
+                                <span class="admin-fw-medium">@menuSection.Name</span>
+                            </td>
+                            <td><span class="admin-badge info">@menuSection.Area</span></td>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input" name="read_@menuSection.Key" @(rights.Item1 ? "checked" : null) />
+                            </td>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input" name="write_@menuSection.Key" @(rights.Item2 ? "checked" : null) />
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="admin-card-footer">
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg"></i> Save menu access</button>
+            </div>
+        </form>
+    </div>
+}

@@ -1,0 +1,100 @@
+/* Homepage layout system — driven by SuperAdmin HomePageLayoutConfig CSS variables */
+
+.hp-home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hp-section-spacing, 32px);
+}
+
+.hp-section {
+  margin-top: var(--hp-mt, 0px);
+  margin-bottom: var(--hp-mb, 0px);
+}
+
+.hp-section .lw-collection-head,
+.hp-section .lw-section-head {
+  margin-bottom: var(--hp-title-gap, 1rem);
+  padding-left: max(var(--hp-px, 0px), var(--lw-gutter, 1rem));
+  padding-right: max(var(--hp-px, 0px), var(--lw-gutter, 1rem));
+}
+
+.hp-section .lw-collection-title,
+.hp-section .lw-section-head h2,
+.hp-section .lw-faq-heading {
+  font-size: var(--hp-heading-m, 1.125rem) !important;
+}
+
+@media (min-width: 768px) {
+  .hp-section .lw-collection-title,
+  .hp-section .lw-section-head h2,
+  .hp-section .lw-faq-heading {
+    font-size: var(--hp-heading, 1.5rem) !important;
+  }
+}
+
+.hp-grid.lw-product-grid,
+.hp-grid.lw-blog-grid,
+.hp-grid.lw-quote-grid {
+  display: grid !important;
+  gap: var(--hp-gap-m, 10px) !important;
+  grid-template-columns: repeat(var(--hp-cols-m, 2), minmax(0, 1fr)) !important;
+  padding-inline: var(--hp-px, 0);
+}
+
+@media (min-width: 768px) {
+  .hp-grid.lw-product-grid,
+  .hp-grid.lw-blog-grid,
+  .hp-grid.lw-quote-grid {
+    gap: var(--hp-gap-t, 14px) !important;
+    grid-template-columns: repeat(var(--hp-cols-t, 3), minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .hp-grid.lw-product-grid,
+  .hp-grid.lw-blog-grid,
+  .hp-grid.lw-quote-grid {
+    gap: var(--hp-gap-d, 16px) !important;
+    grid-template-columns: repeat(var(--hp-cols-d, 4), minmax(0, 1fr)) !important;
+  }
+}
+
+.hp-slider.lw-screen-slider {
+  position: relative;
+}
+
+.hp-slider .lw-screen-slider-track > *,
+.hp-slider.lw-screen-slider .lw-product-card {
+  width: min(var(--hp-card-w-m, 78vw), var(--hp-card-max-m, 22rem)) !important;
+}
+
+@media (min-width: 768px) {
+  .hp-slider .lw-screen-slider-track > *,
+  .hp-slider.lw-screen-slider .lw-product-card {
+    width: min(var(--hp-card-w-d, 32vw), var(--hp-card-max-d, 26rem)) !important;
+  }
+}
+
+.hp-slider-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.hp-slider-prev { left: 0.75rem; }
+.hp-slider-next { right: 0.75rem; }
+
+.hp-section .lw-product-card {
+  border-radius: var(--hp-card-radius, 0);
+}

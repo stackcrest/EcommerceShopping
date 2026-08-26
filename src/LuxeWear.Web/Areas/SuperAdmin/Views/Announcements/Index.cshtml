@@ -1,0 +1,293 @@
+@model List<WebsiteSettingDto>
+@using LuxeWear.Domain.Entities.Cms
+@{
+    ViewData["Title"] = "Announcements";
+    var banners = ViewBag.Banners as List<BannerDto> ?? new List<BannerDto>();
+    var announcements = ViewBag.Announcements as List<Announcement> ?? new List<Announcement>();
+    var editId = ViewBag.EditId as Guid?;
+    var editing = editId is Guid eid ? announcements.FirstOrDefault(a => a.Id == eid) : null;
+    var enabledSetting = Model.FirstOrDefault(s => string.Equals(s.Key, "AnnouncementEnabled", StringComparison.OrdinalIgnoreCase));
+    var textSetting = Model.FirstOrDefault(s => string.Equals(s.Key, "AnnouncementText", StringComparison.OrdinalIgnoreCase));
+    var otherSettings = Model
+        .Where(s => !string.Equals(s.Key, "AnnouncementEnabled", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(s.Key, "AnnouncementText", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Announcements</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Announcements</span></div>
+    </div>
+    <a href="/" target="_blank" rel="noopener" class="admin-btn admin-btn-outline"><i class="bi bi-box-arrow-up-right"></i> View storefront</a>
+</div>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="admin-alert admin-alert-success admin-mb-3"><i class="bi bi-check-circle"></i><div>@ok</div></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="admin-alert admin-alert-danger admin-mb-3"><i class="bi bi-exclamation-triangle"></i><div>@err</div></div>
+}
+
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-megaphone"></i>
+    <div>
+        The top bar on the storefront shows the <strong>newest active announcement</strong> (within its date range).
+        If none are active, it falls back to the text below. Turn <strong>Announcement bar</strong> off to hide it entirely.
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <form asp-action="UpdateSettings" method="post" class="admin-mb-3">
+            @Html.AntiForgeryToken()
+            <div class="admin-card">
+                <div class="admin-card-header"><h3 class="admin-card-title">Sitewide bar settings</h3></div>
+                <div class="admin-card-body">
+                    @{ var i = 0; }
+                    @if (enabledSetting is not null)
+                    {
+                        var isOn = string.Equals(enabledSetting.Value, "true", StringComparison.OrdinalIgnoreCase);
+                        <div class="admin-form-group">
+                            <input type="hidden" name="settings[@i].Id" value="@enabledSetting.Id" />
+                            <input type="hidden" name="settings[@i].Key" value="@enabledSetting.Key" />
+                            <input type="hidden" name="settings[@i].Group" value="Announcements" />
+                            <label class="admin-form-label">Announcement bar</label>
+                            <select name="settings[@i].Value" class="admin-form-control admin-form-select">
+                                @if (isOn)
+                                {
+                                    <option value="true" selected>Enabled</option>
+                                    <option value="false">Disabled</option>
+                                }
+                                else
+                                {
+                                    <option value="true">Enabled</option>
+                                    <option value="false" selected>Disabled</option>
+                                }
+                            </select>
+                            <small class="admin-text-muted">Disable to hide the top bar on every page.</small>
+                        </div>
+                        i++;
+                    }
+                    @if (textSetting is not null)
+                    {
+                        <div class="admin-form-group">
+                            <input type="hidden" name="settings[@i].Id" value="@textSetting.Id" />
+                            <input type="hidden" name="settings[@i].Key" value="@textSetting.Key" />
+                            <input type="hidden" name="settings[@i].Group" value="Announcements" />
+                            <label class="admin-form-label">Fallback text</label>
+                            <textarea name="settings[@i].Value" class="admin-form-control" rows="3" placeholder="Shown when no active announcement record exists">@textSetting.Value</textarea>
+                        </div>
+                        i++;
+                    }
+                    @foreach (var setting in otherSettings)
+                    {
+                        <div class="admin-form-group">
+                            <input type="hidden" name="settings[@i].Id" value="@setting.Id" />
+                            <input type="hidden" name="settings[@i].Key" value="@setting.Key" />
+                            <input type="hidden" name="settings[@i].Group" value="@(setting.Group ?? "Announcements")" />
+                            <label class="admin-form-label">@setting.Key</label>
+                            @if (setting.Value?.ToLowerInvariant() is "true" or "false")
+                            {
+                                var isOn = string.Equals(setting.Value, "true", StringComparison.OrdinalIgnoreCase);
+                                <select name="settings[@i].Value" class="admin-form-control admin-form-select">
+                                    @if (isOn)
+                                    {
+                                        <option value="true" selected>Enabled</option>
+                                        <option value="false">Disabled</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="true">Enabled</option>
+                                        <option value="false" selected>Disabled</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <textarea name="settings[@i].Value" class="admin-form-control" rows="2">@setting.Value</textarea>
+                            }
+                        </div>
+                        i++;
+                    }
+                    <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-save"></i> Save bar settings</button>
+                </div>
+            </div>
+        </form>
+
+        <form asp-action="SaveAnnouncement" method="post">
+            @Html.AntiForgeryToken()
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">@(editing is null ? "Create announcement" : "Edit announcement")</h3>
+                </div>
+                <div class="admin-card-body">
+                    @if (editing is not null)
+                    {
+                        <input type="hidden" name="id" value="@editing.Id" />
+                    }
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Message</label>
+                        <textarea name="message" class="admin-form-control" rows="3" required>@(editing?.Message)</textarea>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Link URL (optional)</label>
+                        <input name="linkUrl" class="admin-form-control" value="@(editing?.LinkUrl)" placeholder="https://… or /shop" />
+                    </div>
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Active</label>
+                            <select name="isActive" class="admin-form-control admin-form-select">
+                                @if (editing?.IsActive != false)
+                                {
+                                    <option value="true" selected>Yes</option>
+                                    <option value="false">No</option>
+                                }
+                                else
+                                {
+                                    <option value="true">Yes</option>
+                                    <option value="false" selected>No</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Background</label>
+                            <input type="color" name="backgroundColor" class="admin-form-control" value="@(editing?.BackgroundColor ?? "#1A1A1A")" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Text color</label>
+                            <input type="color" name="textColor" class="admin-form-control" value="@(editing?.TextColor ?? "#F8F5F0")" />
+                        </div>
+                    </div>
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Start (UTC)</label>
+                            <input type="datetime-local" name="startDate" class="admin-form-control"
+                                   value="@(editing?.StartDate?.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-ddTHH:mm"))" />
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">End (UTC)</label>
+                            <input type="datetime-local" name="endDate" class="admin-form-control"
+                                   value="@(editing?.EndDate?.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.UtcNow.AddMonths(3).ToString("yyyy-MM-ddTHH:mm"))" />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-@(editing is null ? "plus-lg" : "check-lg")"></i>
+                            @(editing is null ? "Create" : "Update")
+                        </button>
+                        @if (editing is not null)
+                        {
+                            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel edit</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="admin-card admin-mb-3">
+            <div class="admin-card-header"><h3 class="admin-card-title">Announcement records</h3></div>
+            <div class="admin-card-body" style="padding:0">
+                @if (!announcements.Any())
+                {
+                    <div class="admin-text-muted" style="padding:1.25rem">No announcement records yet. Create one on the left, or disable the bar in settings.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="admin-table" style="width:100%;margin:0">
+                            <thead>
+                                <tr>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                    <th>Schedule</th>
+                                    <th style="width:180px">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var a in announcements)
+                            {
+                                var now = DateTime.UtcNow;
+                                var inWindow = (a.StartDate is null || a.StartDate <= now) && (a.EndDate is null || a.EndDate >= now);
+                                var live = a.IsActive && inWindow;
+                                <tr style="@(editId == a.Id ? "background:rgba(0,0,0,0.03)" : null)">
+                                    <td>
+                                        <div class="admin-fw-medium" style="max-width:28rem">@a.Message</div>
+                                        @if (!string.IsNullOrWhiteSpace(a.LinkUrl))
+                                        {
+                                            <small class="admin-text-muted">@a.LinkUrl</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (live)
+                                        {
+                                            <span class="admin-badge success">Live</span>
+                                        }
+                                        else if (a.IsActive)
+                                        {
+                                            <span class="admin-badge warning">Scheduled</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="admin-badge">Disabled</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small class="admin-text-muted">
+                                            @(a.StartDate?.ToString("dd MMM yyyy") ?? "—")
+                                            →
+                                            @(a.EndDate?.ToString("dd MMM yyyy") ?? "—")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1 flex-wrap">
+                                            <a asp-action="Edit" asp-route-id="@a.Id" class="admin-btn admin-btn-outline admin-btn-sm" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-action="ToggleActive" method="post" style="display:inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@a.Id" />
+                                                <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm" title="@(a.IsActive ? "Disable" : "Enable")">
+                                                    <i class="bi bi-@(a.IsActive ? "pause-circle" : "play-circle")"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-action="Delete" method="post" style="display:inline" onsubmit="return confirm('Delete this announcement?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@a.Id" />
+                                                <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm" title="Delete" style="color:var(--admin-danger,#b42318)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Banner type = Announcement</h3></div>
+            <div class="admin-card-body">
+                @foreach (var b in banners)
+                {
+                    <div style="padding:0.75rem 0;border-bottom:1px solid var(--admin-border)">
+                        <div class="admin-fw-medium">@b.Title</div>
+                        <small class="admin-text-muted">@b.LinkUrl</small>
+                    </div>
+                }
+                @if (!banners.Any())
+                {
+                    <div class="admin-text-muted">No announcement banners. Create one under Banners if you need a homepage slider slide.</div>
+                }
+                <a asp-controller="Banners" asp-action="Create" class="admin-btn admin-btn-outline admin-btn-sm admin-mt-3">Create banner</a>
+            </div>
+        </div>
+    </div>
+</div>

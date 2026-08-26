@@ -1,0 +1,15 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+<section class="lw-section lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <div class="lw-section-head">
+        <div>
+            <span class="lw-eyebrow">Stay close</span>
+            <h2>@Model.ResolveTitle()</h2>
+            <p>@(Model.Section.Subtitle ?? "Early access to drops, fittings, and private sales.")</p>
+        </div>
+    </div>
+    <form class="lw-newsletter" asp-controller="Home" asp-action="Newsletter" method="post">
+        @Html.AntiForgeryToken()
+        <input type="email" name="email" placeholder="Email address" required aria-label="Email address" />
+        <button type="submit">@(Model.Section.ButtonText ?? "Subscribe")</button>
+    </form>
+</section>

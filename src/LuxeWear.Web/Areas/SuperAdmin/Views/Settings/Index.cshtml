@@ -1,0 +1,186 @@
+@model IReadOnlyList<WebsiteSettingDto>
+@{
+    ViewData["Title"] = "Settings";
+    var groups = Model?.GroupBy(s => string.IsNullOrWhiteSpace(s.Group) ? "General" : s.Group!)
+        .OrderBy(g => g.Key)
+        .ToList() ?? new List<IGrouping<string, WebsiteSettingDto>>();
+    string GroupId(string? key) => "group-" + (key ?? "general").Replace(" ", "-").ToLowerInvariant();
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Platform Settings</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a>
+            <span>/</span>
+            <span>Settings</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-info-circle"></i>
+    <div>
+        Edit any setting below, or add new keys dynamically. Changes apply after save — no source code changes required.
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="admin-card" style="position:sticky;top:80px">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Categories</h3>
+            </div>
+            <div class="admin-card-body" style="padding:0">
+                <ul class="admin-settings-toc">
+                    @foreach (var group in groups)
+                    {
+                        <li>
+                            <a href="#@GroupId(group.Key)" class="admin-settings-toc-link" data-settings-jump>
+                                <span>@group.Key</span>
+                                <span class="admin-badge secondary">@group.Count()</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="admin-card mt-3">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Add setting</h3>
+            </div>
+            <div class="admin-card-body">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Key</label>
+                        <input name="key" class="admin-form-control" required placeholder="e.g. SupportPhone" />
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Group</label>
+                        <input name="group" class="admin-form-control" value="General" required />
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Value</label>
+                        <input name="value" class="admin-form-control" />
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Description</label>
+                        <input name="description" class="admin-form-control" />
+                    </div>
+                    <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm w-100">
+                        <i class="bi bi-plus-lg"></i> Add setting
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <form asp-action="Update" method="post">
+            @Html.AntiForgeryToken()
+            @{
+                var globalIndex = 0;
+            }
+            @foreach (var group in groups)
+            {
+                <div class="admin-card admin-settings-group" id="@GroupId(group.Key)">
+                    <div class="admin-card-header">
+                        <h3 class="admin-card-title">@group.Key</h3>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="admin-form-row">
+                            @foreach (var setting in group)
+                            {
+                                var keyLower = (setting.Key ?? "").ToLowerInvariant();
+                                var isBool = setting.Value?.Equals("true", StringComparison.OrdinalIgnoreCase) == true
+                                    || setting.Value?.Equals("false", StringComparison.OrdinalIgnoreCase) == true;
+                                var isTextArea = keyLower.Contains("description") || keyLower.Contains("address")
+                                    || keyLower.Contains("about") || (setting.Value?.Length ?? 0) > 100;
+                                <div class="admin-form-group" style="min-width:250px">
+                                    <input type="hidden" name="settings[@globalIndex].Id" value="@setting.Id" />
+                                    <input type="hidden" name="settings[@globalIndex].Key" value="@setting.Key" />
+                                    <input type="hidden" name="settings[@globalIndex].Group" value="@setting.Group" />
+                                    <div class="admin-d-flex admin-justify-between admin-align-center admin-mb-1">
+                                        <label class="admin-form-label admin-mb-0">@(setting.Key?.Replace("_", " "))</label>
+                                        <button type="submit" formaction="@Url.Action("Delete")" name="id" value="@setting.Id"
+                                                class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon"
+                                                onclick="return confirm('Delete setting @setting.Key?');" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(setting.Description))
+                                    {
+                                        <small class="admin-text-muted d-block mb-1">@setting.Description</small>
+                                    }
+                                    @if (isTextArea)
+                                    {
+                                        <textarea name="settings[@globalIndex].Value" class="admin-form-control" rows="3">@setting.Value</textarea>
+                                    }
+                                    else if (isBool)
+                                    {
+                                        <select name="settings[@globalIndex].Value" class="admin-form-control admin-form-select">
+                                            <option value="true" selected="@(setting.Value?.Equals("true", StringComparison.OrdinalIgnoreCase) == true)">Enabled</option>
+                                            <option value="false" selected="@(setting.Value?.Equals("false", StringComparison.OrdinalIgnoreCase) == true)">Disabled</option>
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <input name="settings[@globalIndex].Value" value="@setting.Value" class="admin-form-control" />
+                                    }
+                                </div>
+                                globalIndex++;
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!groups.Any())
+            {
+                <div class="admin-card">
+                    <div class="admin-card-body">
+                        <div class="admin-empty">
+                            <i class="bi bi-gear"></i>
+                            <h3>No settings yet</h3>
+                            <p>Use “Add setting” to create platform configuration keys.</p>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="admin-card">
+                    <div class="admin-card-body admin-d-flex admin-justify-between admin-align-center">
+                        <span class="admin-text-muted">Save all edited values for every group.</span>
+                        <button type="submit" class="admin-btn admin-btn-primary">
+                            <i class="bi bi-check-lg"></i> Save all settings
+                        </button>
+                    </div>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.querySelectorAll('[data-settings-jump]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var id = this.getAttribute('href');
+        var target = id ? document.querySelector(id) : null;
+        if (!target) return;
+        document.querySelectorAll('.admin-settings-toc-link').forEach(function (el) { el.classList.remove('is-active'); });
+        this.classList.add('is-active');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', id);
+    });
+});
+if (location.hash) {
+    var el = document.querySelector(location.hash);
+    if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+}
+</script>
+}

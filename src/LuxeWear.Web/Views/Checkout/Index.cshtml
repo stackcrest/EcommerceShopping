@@ -1,0 +1,227 @@
+@model CheckoutDto
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Checkout";
+    var addresses = ViewBag.Addresses as List<AddressDto> ?? new List<AddressDto>();
+    var customerName = ViewBag.CustomerName as string ?? Model.ShippingAddress?.FullName ?? "";
+    var customerPhone = ViewBag.CustomerPhone as string ?? Model.ShippingAddress?.Phone ?? "";
+    var customerEmail = ViewBag.CustomerEmail as string ?? "";
+    var hasCompleteAddress = ViewBag.HasCompleteAddress as bool? == true;
+    var addressesJson = JsonSerializer.Serialize(addresses.Select(a => new
+    {
+        a.Id,
+        a.Label,
+        a.FullName,
+        a.Phone,
+        a.AddressLine1,
+        a.AddressLine2,
+        a.City,
+        a.State,
+        a.PostalCode,
+        a.Country,
+        a.Latitude,
+        a.Longitude,
+        a.IsDefault
+    }));
+}
+<section class="lw-page">
+    <nav class="lw-breadcrumb" aria-label="Breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Home</a>
+        <span class="sep">/</span>
+        <a asp-controller="Cart" asp-action="Index">Bag</a>
+        <span class="sep">/</span>
+        <span>Checkout</span>
+    </nav>
+    <span class="lw-eyebrow">Secure checkout</span>
+    <h1>Checkout</h1>
+
+    <div class="lw-checkout-steps">
+        <div class="lw-step is-active" data-step-nav="1">1 · Address</div>
+        <div class="lw-step" data-step-nav="2">2 · Delivery</div>
+        <div class="lw-step" data-step-nav="3">3 · Payment</div>
+        <div class="lw-step" data-step-nav="4">4 · Review</div>
+    </div>
+
+    <div class="lw-checkout-layout">
+        <form asp-action="PlaceOrder" method="post" class="lw-form" data-checkout-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CartId" />
+            <input type="hidden" asp-for="CouponCode" />
+            <input type="hidden" asp-for="ShippingAddress.Latitude" data-address-lat />
+            <input type="hidden" asp-for="ShippingAddress.Longitude" data-address-lng />
+
+            <div class="lw-checkout-panel" data-step="1">
+                <h2>Shipping address</h2>
+
+                <div class="lw-checkout-account" data-checkout-account>
+                    <div class="lw-checkout-account-head">
+                        <strong>Delivering to your account</strong>
+                        <span class="meta">Details taken from your profile — no need to re-enter.</span>
+                    </div>
+                    <div class="lw-checkout-account-grid">
+                        <div>
+                            <span class="lw-eyebrow">Name</span>
+                            @if (string.IsNullOrWhiteSpace(customerName))
+                            {
+                                <input asp-for="ShippingAddress.FullName" required autocomplete="name" data-address-name placeholder="Your full name" />
+                            }
+                            else
+                            {
+                                <div>@customerName</div>
+                                <input type="hidden" asp-for="ShippingAddress.FullName" data-address-name />
+                            }
+                        </div>
+                        <div>
+                            <span class="lw-eyebrow">Phone</span>
+                            @if (string.IsNullOrWhiteSpace(customerPhone))
+                            {
+                                <input asp-for="ShippingAddress.Phone" required autocomplete="tel" data-address-phone placeholder="Mobile number" />
+                            }
+                            else
+                            {
+                                <div>@customerPhone</div>
+                                <input type="hidden" asp-for="ShippingAddress.Phone" data-address-phone />
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(customerEmail))
+                        {
+                            <div>
+                                <span class="lw-eyebrow">Email</span>
+                                <div>@customerEmail</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (addresses.Any())
+                {
+                    <div class="lw-saved-addresses" data-saved-addresses>
+                        <div class="lw-address-toolbar">
+                            <span class="lw-eyebrow">Saved addresses</span>
+                            <button type="button" class="lw-btn lw-btn-ghost lw-btn-sm" data-use-location>
+                                <i class="fa-solid fa-location-crosshairs"></i> Use current location
+                            </button>
+                        </div>
+                        <div class="lw-address-cards">
+                            @foreach (var a in addresses)
+                            {
+                                var selected = (a.IsDefault && hasCompleteAddress)
+                                    || (!addresses.Any(x => x.IsDefault) && a.Id == addresses.First().Id && hasCompleteAddress);
+                                <button type="button"
+                                        class="lw-address-card @(selected ? "is-selected" : "")"
+                                        data-use-saved-address
+                                        data-address-id="@a.Id">
+                                    <strong>@(string.IsNullOrWhiteSpace(a.Label) ? "Address" : a.Label)</strong>
+                                    @if (a.IsDefault)
+                                    {
+                                        <span class="lw-pill is-new">Default</span>
+                                    }
+                                    <span>@a.AddressLine1</span>
+                                    <span class="meta">@a.City, @a.State @a.PostalCode · @a.Country</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="lw-address-toolbar">
+                        <span class="lw-eyebrow">Delivery location</span>
+                        <button type="button" class="lw-btn lw-btn-ghost lw-btn-sm" data-use-location>
+                            <i class="fa-solid fa-location-crosshairs"></i> Use current location
+                        </button>
+                    </div>
+                }
+
+                <p class="meta" data-location-status aria-live="polite"></p>
+
+                <div class="lw-address-fields" data-address-fields>
+                    <div class="field"><label>Address</label><input asp-for="ShippingAddress.AddressLine1" required autocomplete="address-line1" data-address-line1 /></div>
+                    <div class="field"><label>Address 2</label><input asp-for="ShippingAddress.AddressLine2" autocomplete="address-line2" data-address-line2 /></div>
+                    <div class="lw-form-grid is-2">
+                        <div class="field"><label>City</label><input asp-for="ShippingAddress.City" required autocomplete="address-level2" data-address-city /></div>
+                        <div class="field"><label>State</label><input asp-for="ShippingAddress.State" required autocomplete="address-level1" data-address-state /></div>
+                    </div>
+                    <div class="lw-form-grid is-2">
+                        <div class="field"><label>Postal code</label><input asp-for="ShippingAddress.PostalCode" required autocomplete="postal-code" data-address-postal /></div>
+                        <div class="field"><label>Country</label><input asp-for="ShippingAddress.Country" required autocomplete="country-name" data-address-country /></div>
+                    </div>
+                </div>
+
+                <div class="lw-panel-actions">
+                    <button type="button" class="lw-btn lw-btn-primary" data-checkout-next="2">Continue to delivery</button>
+                </div>
+            </div>
+
+            <div class="lw-checkout-panel" data-step="2" hidden>
+                <h2>Delivery</h2>
+                <div class="lw-pay-options">
+                    <label class="lw-pay-option is-selected">
+                        <input type="radio" name="DeliveryOption" value="Standard" checked />
+                        <span><strong>Standard</strong><br /><span class="meta">3–5 business days</span></span>
+                    </label>
+                    <label class="lw-pay-option">
+                        <input type="radio" name="DeliveryOption" value="Express" />
+                        <span><strong>Express</strong><br /><span class="meta">1–2 business days</span></span>
+                    </label>
+                </div>
+                <div class="field" style="margin-top:1rem"><label>Order notes</label><textarea asp-for="CustomerNotes" rows="3" placeholder="Gate code, preferred time…"></textarea></div>
+                <div class="lw-panel-actions">
+                    <button type="button" class="lw-btn lw-btn-ghost" data-checkout-prev="1">Back</button>
+                    <button type="button" class="lw-btn lw-btn-primary" data-checkout-next="3">Continue to payment</button>
+                </div>
+            </div>
+
+            <div class="lw-checkout-panel" data-step="3" hidden>
+                <h2>Payment</h2>
+                <div class="field">
+                    <label asp-for="PaymentMethod">Method</label>
+                    <select asp-for="PaymentMethod" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
+                </div>
+                <label class="lw-check">
+                    <input asp-for="BillingSameAsShipping" />
+                    <span>Billing address same as shipping</span>
+                </label>
+                <div class="lw-panel-actions">
+                    <button type="button" class="lw-btn lw-btn-ghost" data-checkout-prev="2">Back</button>
+                    <button type="button" class="lw-btn lw-btn-primary" data-checkout-next="4">Review order</button>
+                </div>
+            </div>
+
+            <div class="lw-checkout-panel" data-step="4" hidden>
+                <h2>Review & place order</h2>
+                <div class="lw-checkout-review" data-checkout-review>
+                    <div class="meta">Ship to</div>
+                    <strong data-review-name>@customerName</strong>
+                    <div data-review-phone>@customerPhone</div>
+                    <div data-review-address></div>
+                </div>
+                <div class="lw-panel-actions">
+                    <button type="button" class="lw-btn lw-btn-ghost" data-checkout-prev="3">Back</button>
+                    <button class="lw-btn lw-btn-primary" type="submit">Place order</button>
+                </div>
+            </div>
+        </form>
+
+        <aside class="lw-cart-summary">
+            <h2>Order total</h2>
+            <div class="lw-summary-row"><span>Subtotal</span><span>₹@Model.SubTotal.ToString("N0")</span></div>
+            <div class="lw-summary-row"><span>Tax</span><span>₹@Model.Tax.ToString("N0")</span></div>
+            <div class="lw-summary-row"><span>Shipping</span><span>₹@Model.Shipping.ToString("N0")</span></div>
+            <div class="lw-summary-row is-total"><span>Total</span><span>₹@Model.Total.ToString("N0")</span></div>
+            <div class="lw-trust-row" style="border:0;padding:1rem 0 0;margin:0">
+                <div class="lw-trust-item"><i class="fa-solid fa-lock"></i> Encrypted</div>
+                <div class="lw-trust-item"><i class="fa-solid fa-rotate-left"></i> Returns</div>
+                <div class="lw-trust-item"><i class="fa-solid fa-headset"></i> Support</div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        window.lwSavedAddresses = @Html.Raw(addressesJson);
+    </script>
+    <script src="~/js/address-location.js" asp-append-version="true"></script>
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+}

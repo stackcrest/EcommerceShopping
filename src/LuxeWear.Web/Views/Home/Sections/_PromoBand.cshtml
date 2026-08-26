@@ -1,0 +1,13 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var promo = Model.Home.PromoBanners.FirstOrDefault();
+    var title = !string.IsNullOrWhiteSpace(Model.Section.SectionTitle) ? Model.Section.SectionTitle : (promo?.Title ?? "Members private sale");
+    var sub = Model.Section.Subtitle ?? promo?.Subtitle ?? "Unlock early access to seasonal reductions and trunk-show appointments.";
+    var href = Model.Section.RedirectUrl ?? promo?.LinkUrl ?? Url.Action("Index", "Shop");
+    var cta = Model.Section.ButtonText ?? promo?.LinkText ?? "Explore offers";
+}
+<section class="lw-promo-band lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <h2>@title</h2>
+    <p>@sub</p>
+    <a class="lw-btn lw-btn-ghost" href="@href">@cta</a>
+</section>

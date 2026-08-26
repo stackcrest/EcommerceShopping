@@ -1,0 +1,31 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var img = Model.Section.ImageUrl ?? Model.Section.MobileImageUrl;
+    if (string.IsNullOrWhiteSpace(img) && string.IsNullOrWhiteSpace(Model.Section.CustomHtml)) { return; }
+    var href = Model.Section.RedirectUrl ?? "#";
+}
+<section class="lw-section lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    @if (!string.IsNullOrWhiteSpace(Model.Section.CustomHtml))
+    {
+        @Html.Raw(Model.Section.CustomHtml)
+    }
+    else
+    {
+        <a class="lw-glass-banner" href="@href" aria-label="@Model.ResolveTitle()">
+            <img src="@img" alt="@Model.ResolveTitle()" loading="lazy" />
+        </a>
+        @if (!string.IsNullOrWhiteSpace(Model.Section.ButtonText))
+        {
+            <div class="lw-collection-head" style="margin-top:1rem">
+                <div>
+                    <h2 class="lw-collection-title">@Model.ResolveTitle()</h2>
+                    @if (!string.IsNullOrWhiteSpace(Model.Section.Subtitle))
+                    {
+                        <p>@Model.Section.Subtitle</p>
+                    }
+                </div>
+                <a class="lw-view-all" href="@href">@Model.Section.ButtonText</a>
+            </div>
+        }
+    }
+</section>

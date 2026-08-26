@@ -1,0 +1,35 @@
+@model ApplicationRole
+@{
+    ViewData["Title"] = "Edit Role";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Edit Role</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a><span>/</span>
+            <a href="/SuperAdmin/Roles">Roles</a><span>/</span>
+            <span>Edit</span>
+        </div>
+    </div>
+</div>
+<div class="admin-card" style="max-width:560px">
+    <div class="admin-card-body">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="admin-form-group">
+                <label class="admin-form-label">Name</label>
+                <input class="admin-form-control" value="@Model.Name" disabled />
+            </div>
+            <div class="admin-form-group">
+                <label class="admin-form-label">Description</label>
+                <textarea name="description" class="admin-form-control" rows="3">@Model.Description</textarea>
+            </div>
+            <div class="admin-d-flex admin-gap-1">
+                <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+                <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+                <a asp-action="Permissions" asp-route-id="@Model.Id" class="admin-btn admin-btn-outline">Permissions</a>
+            </div>
+        </form>
+    </div>
+</div>

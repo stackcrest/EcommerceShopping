@@ -1,0 +1,46 @@
+@model MenuDto
+@{
+    ViewData["Title"] = "Add Menu";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Add Menu</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a><span>/</span>
+            <a asp-action="Index">CMS</a><span>/</span>
+            <span>Add Menu</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-body">
+        <form asp-action="CreateMenu" method="post">
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="admin-form-label">Name</label>
+                    <input asp-for="Name" class="admin-form-control" required placeholder="Main Header" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Location" class="admin-form-label">Location</label>
+                    <select asp-for="Location" class="admin-form-control admin-form-select">
+                        <option value="Header">Header</option>
+                        <option value="Footer">Footer</option>
+                        <option value="Mobile">Mobile</option>
+                    </select>
+                </div>
+                <div class="col-md-2 admin-d-flex" style="align-items:flex-end;padding-bottom:0.35rem">
+                    <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+                        <input asp-for="IsActive" type="checkbox" /> Active
+                    </label>
+                </div>
+            </div>
+            <div class="admin-d-flex admin-gap-1" style="margin-top:1.5rem">
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg"></i> Create &amp; edit items</button>
+                <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

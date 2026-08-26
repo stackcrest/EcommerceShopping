@@ -1,0 +1,67 @@
+@model IReadOnlyList<MenuDto>
+@{
+    ViewData["Title"] = "Navigation";
+    var flat = new List<MenuItemDto>();
+    void Flatten(IEnumerable<MenuItemDto> items)
+    {
+        foreach (var item in items)
+        {
+            flat.Add(item);
+            if (item.Children.Any()) Flatten(item.Children);
+        }
+    }
+    foreach (var menu in Model) Flatten(menu.Items);
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Navigation</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Navigation</span></div>
+    </div>
+</div>
+@if (!Model.Any())
+{
+    <div class="admin-card"><div class="admin-card-body admin-empty"><i class="bi bi-menu-button-wide"></i><h3>No menus</h3><p>Seed or create menus in CMS.</p></div></div>
+}
+else
+{
+    foreach (var menu in Model)
+    {
+        <div class="admin-card admin-mb-3">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">@menu.Name <span class="admin-badge info">@menu.Location</span></h3>
+            </div>
+            <form asp-action="UpdateItems" method="post">
+                @Html.AntiForgeryToken()
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead><tr><th>Title</th><th>URL</th><th>Order</th><th>New tab</th></tr></thead>
+                        <tbody>
+                        @{ var i = 0; }
+                        @foreach (var item in menu.Items.Concat(menu.Items.SelectMany(x => x.Children)))
+                        {
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="items[@i].Id" value="@item.Id" />
+                                    <input class="admin-form-control" name="items[@i].Title" value="@item.Title" />
+                                </td>
+                                <td><input class="admin-form-control" name="items[@i].Url" value="@item.Url" /></td>
+                                <td style="width:100px"><input class="admin-form-control" name="items[@i].DisplayOrder" value="@item.DisplayOrder" type="number" /></td>
+                                <td style="width:100px">
+                                    <select class="admin-form-control admin-form-select" name="items[@i].OpenInNewTab">
+                                        <option value="false" selected="@(!item.OpenInNewTab)">No</option>
+                                        <option value="true" selected="@(item.OpenInNewTab)">Yes</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="admin-card-body">
+                    <button type="submit" class="admin-btn admin-btn-primary">Save menu items</button>
+                </div>
+            </form>
+        </div>
+    }
+}

@@ -1,0 +1,187 @@
+@using LuxeWear.Domain.Constants
+@model UserProfileDto
+@{
+    ViewData["Title"] = "Profile";
+    var display = string.IsNullOrWhiteSpace(Model.DisplayName)
+        ? $"{Model.FirstName} {Model.LastName}".Trim()
+        : Model.DisplayName;
+    if (string.IsNullOrWhiteSpace(display)) display = Model.Email;
+    var initials = "LW";
+    if (!string.IsNullOrWhiteSpace(display))
+    {
+        var parts = display.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : display.Substring(0, Math.Min(2, display.Length)).ToUpperInvariant();
+    }
+    var photo = Model.ProfilePictureUrl;
+    var hasPhoto = !string.IsNullOrWhiteSpace(photo);
+}
+<section class="lw-page lw-profile-page">
+    <header class="lw-profile-hero">
+        <div class="lw-profile-hero-copy">
+            <span class="lw-eyebrow">Account</span>
+            <h1>My profile</h1>
+            <p class="lw-lead">Update your photo and details so checkout and orders stay personal.</p>
+        </div>
+        <nav class="lw-profile-nav" aria-label="Account links">
+            <a asp-action="Addresses"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Addresses</span></a>
+            <a asp-action="ChangePassword"><i class="fa-solid fa-key" aria-hidden="true"></i><span>Password</span></a>
+            <a asp-controller="Order" asp-action="Index"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Orders</span></a>
+            <a asp-controller="Wishlist" asp-action="Index"><i class="fa-regular fa-heart" aria-hidden="true"></i><span>Wishlist</span></a>
+            @if (User.IsInRole(Roles.SuperAdmin))
+            {
+                <a asp-area="SuperAdmin" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge" aria-hidden="true"></i><span>SuperAdmin</span></a>
+            }
+            else if (User.IsInRole(Roles.Admin))
+            {
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge" aria-hidden="true"></i><span>Admin</span></a>
+            }
+        </nav>
+    </header>
+
+    @if (TempData["Toast"] is string toast)
+    {
+        <div class="lw-profile-alert" role="status">@toast</div>
+    }
+
+    <form asp-action="Profile" method="post" enctype="multipart/form-data" class="lw-profile-shell" data-profile-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="Email" />
+        <input type="hidden" asp-for="ProfilePictureUrl" />
+
+        <aside class="lw-profile-aside">
+            <label class="lw-profile-avatar-wrap" data-profile-drop>
+                <span class="lw-profile-photo" data-profile-photo>
+                    @if (hasPhoto)
+                    {
+                        <img src="@photo" alt="@display" data-profile-preview />
+                    }
+                    else
+                    {
+                        <span class="lw-profile-initials" data-profile-initials>@initials</span>
+                        <img src="" alt="" data-profile-preview hidden />
+                    }
+                    <span class="lw-profile-photo-overlay" aria-hidden="true">
+                        <i class="fa-solid fa-camera"></i>
+                        <em>@(hasPhoto ? "Change photo" : "Add photo")</em>
+                    </span>
+                </span>
+                <input type="file" name="profileImage" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-profile-file />
+            </label>
+            <div class="lw-profile-photo-meta">
+                <strong>@display</strong>
+                <span>@Model.Email</span>
+            </div>
+            <p class="lw-profile-hint">Click the portrait to upload · JPG, PNG, WEBP or GIF · max 3 MB</p>
+            <div class="lw-profile-aside-links">
+                <a asp-action="Addresses"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Manage addresses</a>
+                <a asp-action="ChangePassword"><i class="fa-solid fa-lock" aria-hidden="true"></i> Change password</a>
+            </div>
+        </aside>
+
+        <div class="lw-profile-main">
+            <div class="lw-profile-section">
+                <div class="lw-profile-section-head">
+                    <h2>Identity</h2>
+                    <p>How your name appears across LuxeWear.</p>
+                </div>
+                <div class="lw-profile-fields">
+                    <div class="lw-form-grid is-2">
+                        <div class="field">
+                            <label asp-for="FirstName">First name</label>
+                            <input asp-for="FirstName" autocomplete="given-name" />
+                        </div>
+                        <div class="field">
+                            <label asp-for="LastName">Last name</label>
+                            <input asp-for="LastName" autocomplete="family-name" />
+                        </div>
+                    </div>
+                    <div class="lw-form-grid is-2">
+                        <div class="field">
+                            <label asp-for="DisplayName">Display name</label>
+                            <input asp-for="DisplayName" autocomplete="nickname" />
+                        </div>
+                        <div class="field">
+                            <label>Email</label>
+                            <input value="@Model.Email" disabled class="is-readonly" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lw-profile-section">
+                <div class="lw-profile-section-head">
+                    <h2>Contact</h2>
+                    <p>Used for order updates and WhatsApp support.</p>
+                </div>
+                <div class="lw-profile-fields">
+                    <div class="lw-form-grid is-2">
+                        <div class="field">
+                            <label asp-for="PhoneNumber">Phone</label>
+                            <input asp-for="PhoneNumber" autocomplete="tel" placeholder="+91 …" />
+                        </div>
+                        <div class="field">
+                            <label asp-for="WhatsAppNumber">WhatsApp</label>
+                            <input asp-for="WhatsAppNumber" autocomplete="tel" placeholder="+91 …" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lw-profile-actions">
+                <button class="lw-btn lw-btn-primary" type="submit">Save profile</button>
+                <span class="lw-profile-actions-note">Changes apply to checkout and account menus.</span>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+<script>
+(function () {
+  var input = document.querySelector('[data-profile-file]');
+  var preview = document.querySelector('[data-profile-preview]');
+  var initials = document.querySelector('[data-profile-initials]');
+  var drop = document.querySelector('[data-profile-drop]');
+  if (!input || !preview) return;
+
+  function showFile(file) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+    if (initials) initials.hidden = true;
+    var overlay = document.querySelector('.lw-profile-photo-overlay em');
+    if (overlay) overlay.textContent = 'Change photo';
+  }
+
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (file) showFile(file);
+  });
+
+  if (!drop) return;
+  ;['dragenter', 'dragover'].forEach(function (evt) {
+    drop.addEventListener(evt, function (e) {
+      e.preventDefault();
+      drop.classList.add('is-dragover');
+    });
+  });
+  ;['dragleave', 'drop'].forEach(function (evt) {
+    drop.addEventListener(evt, function (e) {
+      e.preventDefault();
+      drop.classList.remove('is-dragover');
+    });
+  });
+  drop.addEventListener('drop', function (e) {
+    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    var dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    showFile(file);
+  });
+})();
+</script>
+}

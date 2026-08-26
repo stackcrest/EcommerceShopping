@@ -1,0 +1,10 @@
+@model InvoiceDto
+@{
+    ViewData["Title"] = "Invoice";
+    Layout = "_Layout";
+}
+<section class="lw-page">
+    <h1>Invoice @Model.InvoiceNumber</h1>
+    <p>Order @Model.OrderNumber · @Model.InvoiceDate.ToString("dd MMM yyyy")</p>
+    <p><strong>Grand total ₹@Model.GrandTotal.ToString("N0")</strong></p>
+</section>

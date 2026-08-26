@@ -1,0 +1,24 @@
+@model PagedResult<BlogPostDto>
+@{
+    ViewData["Title"] = "Journal";
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Stories</span>
+    <h1>Journal</h1>
+    <div class="lw-blog-grid" style="margin-top:2rem">
+        @if (Model?.Items != null)
+        {
+            foreach (var post in Model.Items)
+            {
+                var img = post.FeaturedImageUrl ?? "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80";
+                <a class="lw-blog-card" asp-action="Details" asp-route-slug="@post.Slug">
+                    <article>
+                        <img src="@img" alt="@post.Title" />
+                        <h3>@post.Title</h3>
+                        <p>@(post.Excerpt ?? "")</p>
+                    </article>
+                </a>
+            }
+        }
+    </div>
+</section>

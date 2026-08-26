@@ -1,0 +1,29 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var items = Model.Home.Testimonials.Take(Math.Max(1, Model.Section.ProductsToShow)).ToList();
+    if (!items.Any()) { return; }
+}
+<section class="lw-section lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <div class="lw-section-head">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.Section.Eyebrow))
+            {
+                <span class="lw-eyebrow">@Model.Section.Eyebrow</span>
+            }
+            <h2>@Model.ResolveTitle()</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Section.Subtitle))
+            {
+                <p>@Model.Section.Subtitle</p>
+            }
+        </div>
+    </div>
+    <div class="lw-quote-grid hp-grid">
+        @foreach (var t in items)
+        {
+            <blockquote class="lw-quote">
+                <p>“@t.Content”</p>
+                <footer>— @t.CustomerName</footer>
+            </blockquote>
+        }
+    </div>
+</section>

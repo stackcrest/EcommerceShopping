@@ -1,0 +1,53 @@
+**/.vs/
+**/.idea/
+**/.vscode/
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+**/coverage/
+**/CoverageResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# NuGet
+**/packages/
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Secrets / local config
+**/appsettings.*.local.json
+**/secrets.json
+**/Properties/launchSettings.json.user
+.env
+.env.*
+!.env.example
+
+# EF / tooling
+**/Migrations/*.Designer.cs.bak
+
+# OS / IDE
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+*.log
+logs/
+**/SerilogLogs/
+
+# Publish
+**/publish/
+**/PublishProfiles/*.pubxml.user
+
+# Rider / ReSharper
+*_DotSettings.user
+*.DotSettings.user
+
+# Docker
+**/docker-compose.override.yml

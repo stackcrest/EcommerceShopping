@@ -1,0 +1,91 @@
+@model IReadOnlyList<ProductReviewDto>
+@{
+    ViewData["Title"] = "Reviews";
+    var filter = ViewBag.Filter as string ?? "all";
+    var pendingCount = ViewBag.PendingCount as int? ?? 0;
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Reviews</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Reviews</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-filters">
+        <div class="admin-d-flex admin-gap-1" style="flex-wrap:wrap">
+            <a asp-action="Index" asp-route-filter="all" class="admin-btn admin-btn-sm @(filter == "all" ? "admin-btn-primary" : "admin-btn-outline")">All</a>
+            <a asp-action="Index" asp-route-filter="pending" class="admin-btn admin-btn-sm @(filter == "pending" ? "admin-btn-primary" : "admin-btn-outline")">
+                Pending @if (pendingCount > 0) { <span class="badge bg-warning text-dark">@pendingCount</span> }
+            </a>
+            <a asp-action="Index" asp-route-filter="approved" class="admin-btn admin-btn-sm @(filter == "approved" ? "admin-btn-primary" : "admin-btn-outline")">Approved</a>
+        </div>
+    </div>
+
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Product</th>
+                    <th>User</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th style="width:220px">Moderate</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">@r.Rating</span>
+                                <i class="bi bi-star-fill" style="color:#f5a623"></i>
+                            </td>
+                            <td>
+                                <div class="admin-fw-bold">@(r.Title ?? "Untitled")</div>
+                                <small class="admin-text-muted">@(r.Comment?.Length > 120 ? r.Comment.Substring(0, 120) + "…" : r.Comment)</small>
+                            </td>
+                            <td><code>@r.ProductId.ToString()[..8]…</code></td>
+                            <td><small>@(r.UserId.Length > 12 ? r.UserId[..12] + "…" : r.UserId)</small></td>
+                            <td>@r.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="admin-badge @(r.IsApproved ? "success" : "warning")">@(r.IsApproved ? "Approved" : "Pending")</span>
+                            </td>
+                            <td>
+                                <form asp-action="Moderate" method="post" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="reviewId" value="@r.Id" />
+                                    <input type="hidden" name="returnFilter" value="@filter" />
+                                    <input type="text" name="adminReply" class="admin-form-control" style="width:120px" placeholder="Reply" />
+                                    <button type="submit" name="approve" value="true" class="admin-btn admin-btn-primary admin-btn-sm" title="Approve"><i class="bi bi-check-lg"></i></button>
+                                    <button type="submit" name="approve" value="false" class="admin-btn admin-btn-outline admin-btn-sm" title="Reject"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7">
+                            <div class="admin-empty">
+                                <i class="bi bi-star"></i>
+                                <h3>No reviews found</h3>
+                                <p>Product reviews awaiting moderation will show here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

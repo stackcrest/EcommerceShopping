@@ -1,0 +1,54 @@
+@model OrderDetailDto
+@{
+    ViewData["Title"] = Model.OrderNumber;
+}
+<section class="lw-page">
+    <span class="lw-eyebrow">Order</span>
+    <h1>@Model.OrderNumber</h1>
+    <p>Status: <strong>@Model.Status</strong> · Placed @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+
+    <ul class="lw-timeline">
+        @foreach (var t in Model.Timeline.OrderBy(x => x.ChangedAt))
+        {
+            <li>
+                <strong>@t.Status</strong>
+                <div class="meta">@t.ChangedAt.ToLocalTime().ToString("g") · @(t.Notes ?? t.ChangedBy)</div>
+            </li>
+        }
+    </ul>
+
+    <table class="lw-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.ProductName <span class="meta">@item.Size @item.Color</span></td>
+                <td>@item.Quantity</td>
+                <td>₹@item.TotalPrice.ToString("N0")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <p style="margin-top:1rem"><strong>Total ₹@Model.TotalAmount.ToString("N0")</strong></p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem">
+        <a class="lw-btn lw-btn-ghost" asp-action="Invoice" asp-route-id="@Model.Id">Invoice</a>
+        <a class="lw-btn lw-btn-ghost" asp-action="Track" asp-route-orderNumber="@Model.OrderNumber">Track</a>
+        <form asp-action="Reorder" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button class="lw-btn lw-btn-ghost" type="submit">Reorder</button>
+        </form>
+        @if (Model.Status != OrderStatus.Cancelled && Model.Status != OrderStatus.Delivered)
+        {
+            <form asp-action="Cancel" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="reason" value="Customer request" />
+                <button class="lw-btn lw-btn-ghost" type="submit">Cancel</button>
+            </form>
+        }
+    </div>
+</section>

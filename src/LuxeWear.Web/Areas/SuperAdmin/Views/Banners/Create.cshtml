@@ -1,0 +1,173 @@
+@model BannerDto
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Create Banner" : "Edit Banner";
+    var isEdit = Model.Id != Guid.Empty;
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@ViewData["Title"]</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><a asp-action="Index">Banners</a><span>/</span><span>@(isEdit ? "Edit" : "Create")</span></div>
+    </div>
+</div>
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <div class="admin-form-row">
+                <div class="admin-form-group"><label class="admin-form-label">Title</label><input class="admin-form-control" asp-for="Title" required /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Subtitle</label><input class="admin-form-control" asp-for="Subtitle" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Link URL</label><input class="admin-form-control" asp-for="LinkUrl" placeholder="/Shop" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Link Text</label><input class="admin-form-control" asp-for="LinkText" /></div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Type</label>
+                    <select class="admin-form-control admin-form-select" asp-for="Type" asp-items="Html.GetEnumSelectList<BannerType>()"></select>
+                </div>
+                <div class="admin-form-group"><label class="admin-form-label">Display Order</label><input class="admin-form-control" asp-for="DisplayOrder" type="number" /></div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Active</label>
+                    <select class="admin-form-control admin-form-select" asp-for="IsActive">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <h3 class="admin-card-title" style="margin-bottom:1rem">Desktop image / GIF</h3>
+            <p class="admin-text-muted" style="margin-bottom:1rem">Used in lookbook and desktop slides. Upload a file or paste an image/GIF link.</p>
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Upload image or GIF</label>
+                    <input class="admin-form-control" type="file" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" data-banner-preview="imagePreview" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Or paste image / GIF link</label>
+                    <input class="admin-form-control" asp-for="ImageUrl" placeholder="https://… or /uploads/…" data-banner-url="imagePreview" />
+                </div>
+            </div>
+            <div class="lw-banner-preview" data-banner-preview-box="imagePreview">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="Desktop preview" />
+                }
+            </div>
+        </div>
+
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <h3 class="admin-card-title" style="margin-bottom:1rem">Mobile image / GIF</h3>
+            <p class="admin-text-muted" style="margin-bottom:1rem">Shown on the mobile cinema hero when no video is set. Falls back to the desktop image.</p>
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Upload mobile image or GIF</label>
+                    <input class="admin-form-control" type="file" name="mobileImageFile" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" data-banner-preview="mobilePreview" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Or paste mobile image / GIF link</label>
+                    <input class="admin-form-control" asp-for="MobileImageUrl" placeholder="https://… or /uploads/…" data-banner-url="mobilePreview" />
+                </div>
+            </div>
+            <div class="lw-banner-preview" data-banner-preview-box="mobilePreview">
+                @if (!string.IsNullOrWhiteSpace(Model.MobileImageUrl))
+                {
+                    <img src="@Model.MobileImageUrl" alt="Mobile preview" />
+                }
+            </div>
+        </div>
+
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <h3 class="admin-card-title" style="margin-bottom:1rem">Cinema video (optional)</h3>
+            <p class="admin-text-muted" style="margin-bottom:1rem">If set, the mobile cinema hero plays this video instead of the image/GIF. MP4 recommended. Max 40 MB.</p>
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Upload video</label>
+                    <input class="admin-form-control" type="file" name="videoFile" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" data-banner-video-preview="videoPreview" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Or paste video link</label>
+                    <input class="admin-form-control" asp-for="VideoUrl" placeholder="https://…mp4 or /uploads/…" data-banner-video-url="videoPreview" />
+                </div>
+            </div>
+            <div class="lw-banner-preview is-video" data-banner-preview-box="videoPreview">
+                @if (!string.IsNullOrWhiteSpace(Model.VideoUrl))
+                {
+                    <video muted playsinline controls src="@Model.VideoUrl"></video>
+                }
+            </div>
+        </div>
+
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+        </div>
+    </div>
+</form>
+
+<style>
+    .lw-banner-preview {
+        margin-top: 0.75rem;
+        max-width: 320px;
+        min-height: 80px;
+        border: 1px dashed var(--admin-border, #ddd);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f7f5f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .lw-banner-preview:empty { display: none; }
+    .lw-banner-preview img,
+    .lw-banner-preview video {
+        display: block;
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+    }
+</style>
+<script>
+(function () {
+  function setPreview(boxKey, html) {
+    var box = document.querySelector('[data-banner-preview-box="' + boxKey + '"]');
+    if (!box) return;
+    box.innerHTML = html || '';
+  }
+
+  document.querySelectorAll('[data-banner-preview]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      var key = input.getAttribute('data-banner-preview');
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      setPreview(key, '<img src="' + url + '" alt="Preview" />');
+    });
+  });
+
+  document.querySelectorAll('[data-banner-url]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var key = input.getAttribute('data-banner-url');
+      var val = (input.value || '').trim();
+      setPreview(key, val ? '<img src="' + val + '" alt="Preview" />' : '');
+    });
+  });
+
+  document.querySelectorAll('[data-banner-video-preview]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      var key = input.getAttribute('data-banner-video-preview');
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      setPreview(key, '<video muted playsinline controls src="' + url + '"></video>');
+    });
+  });
+
+  document.querySelectorAll('[data-banner-video-url]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var key = input.getAttribute('data-banner-video-url');
+      var val = (input.value || '').trim();
+      setPreview(key, val ? '<video muted playsinline controls src="' + val + '"></video>' : '');
+    });
+  });
+})();
+</script>

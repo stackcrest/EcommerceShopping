@@ -1,0 +1,14 @@
+@model BlogPostDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+<article class="lw-page" style="max-width:760px">
+    <span class="lw-eyebrow">Journal</span>
+    <h1>@Model.Title</h1>
+    <p class="meta">@Model.AuthorName · @(Model.PublishedAt?.ToString("dd MMM yyyy"))</p>
+    @if (!string.IsNullOrWhiteSpace(Model.FeaturedImageUrl))
+    {
+        <img src="@Model.FeaturedImageUrl" alt="@Model.Title" style="width:100%;margin:1.5rem 0;aspect-ratio:16/9;object-fit:cover" />
+    }
+    <div>@Html.Raw(Model.Content)</div>
+</article>

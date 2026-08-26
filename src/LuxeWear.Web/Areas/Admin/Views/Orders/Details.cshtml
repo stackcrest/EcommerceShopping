@@ -1,0 +1,142 @@
+@model OrderDetailDto
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Order #@Model.OrderNumber</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <a asp-action="Index">Orders</a>
+            <span>/</span>
+            <span>Details</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a asp-action="Invoice" asp-route-id="@Model.Id" class="admin-btn admin-btn-outline">
+            <i class="bi bi-file-earmark-pdf"></i> Download Invoice
+        </a>
+        <a asp-action="Index" class="admin-btn admin-btn-outline">Back</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Summary</h3></div>
+            <div class="admin-card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5 admin-text-muted">Status</dt>
+                    <dd class="col-7"><span class="admin-badge primary">@Model.Status</span></dd>
+                    <dt class="col-5 admin-text-muted">Payment</dt>
+                    <dd class="col-7">@Model.PaymentMethod · <span class="admin-badge info">@Model.PaymentStatus</span></dd>
+                    <dt class="col-5 admin-text-muted">Customer</dt>
+                    <dd class="col-7"><small>@Model.UserId</small></dd>
+                    <dt class="col-5 admin-text-muted">Placed</dt>
+                    <dd class="col-7">@Model.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</dd>
+                    <dt class="col-5 admin-text-muted">Coupon</dt>
+                    <dd class="col-7">@(Model.CouponCode ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Totals</h3></div>
+            <div class="admin-card-body">
+                <dl class="row mb-0">
+                    <dt class="col-6 admin-text-muted">Subtotal</dt>
+                    <dd class="col-6">₹@Model.SubTotal.ToString("N2")</dd>
+                    <dt class="col-6 admin-text-muted">Discount</dt>
+                    <dd class="col-6">-₹@Model.DiscountAmount.ToString("N2")</dd>
+                    <dt class="col-6 admin-text-muted">Tax</dt>
+                    <dd class="col-6">₹@Model.TaxAmount.ToString("N2")</dd>
+                    <dt class="col-6 admin-text-muted">Shipping</dt>
+                    <dd class="col-6">₹@Model.ShippingAmount.ToString("N2")</dd>
+                    <dt class="col-6 admin-fw-bold">Total</dt>
+                    <dd class="col-6 admin-fw-bold">₹@Model.TotalAmount.ToString("N2")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Update Status</h3></div>
+            <div class="admin-card-body">
+                <form asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="admin-form-label">Status</label>
+                        <select name="status" class="admin-form-control admin-form-select">
+                            @foreach (var status in Enum.GetValues<OrderStatus>())
+                            {
+                                <option value="@status" selected="@(Model.Status == status)">@status</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="admin-form-label">Notes</label>
+                        <textarea name="notes" class="admin-form-control" rows="2" placeholder="Optional notes"></textarea>
+                    </div>
+                    <button type="submit" class="admin-btn admin-btn-primary w-100"><i class="bi bi-check-lg"></i> Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card mb-4">
+    <div class="admin-card-header"><h3 class="admin-card-title">Items</h3></div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Variant</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="admin-fw-bold">@item.ProductName</td>
+                        <td><code>@item.Sku</code></td>
+                        <td>@(item.Size ?? "—") / @(item.Color ?? "—")</td>
+                        <td>@item.Quantity</td>
+                        <td>₹@item.UnitPrice.ToString("N2")</td>
+                        <td>₹@item.TotalPrice.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Timeline != null && Model.Timeline.Any())
+{
+    <div class="admin-card">
+        <div class="admin-card-header"><h3 class="admin-card-title">Timeline</h3></div>
+        <div class="admin-card-body">
+            <div class="admin-timeline">
+                @foreach (var t in Model.Timeline.OrderByDescending(x => x.ChangedAt))
+                {
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-dot"></div>
+                        <div class="admin-timeline-content">
+                            <div class="admin-timeline-time">@t.ChangedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</div>
+                            <div class="admin-timeline-title">@t.Status</div>
+                            <div class="admin-timeline-desc">@(t.Notes ?? "") @(string.IsNullOrEmpty(t.ChangedBy) ? "" : $"· {t.ChangedBy}")</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

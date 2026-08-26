@@ -1,0 +1,21 @@
+@model LuxeWear.Web.ViewComponents.BrandingModel
+@if (Model.FaviconIsSvg)
+{
+    <link rel="icon" type="image/svg+xml" href="@Model.EffectiveFavicon" />
+}
+else if (!string.IsNullOrWhiteSpace(Model.EffectiveFavicon))
+{
+    <link rel="icon" href="@Model.EffectiveFavicon" />
+}
+@if (!string.IsNullOrWhiteSpace(Model.EffectiveAppleIcon))
+{
+    <link rel="apple-touch-icon" href="@Model.EffectiveAppleIcon" />
+}
+<meta name="theme-color" content="@Model.ThemeColor" />
+<link rel="manifest" href="/site.webmanifest" />
+<style>
+  :root {
+    --lw-brand-logo-color: @(string.IsNullOrWhiteSpace(Model.LogoColor) ? "#0A0A0A" : Model.LogoColor);
+    --lw-brand-name-color: @(string.IsNullOrWhiteSpace(Model.BrandNameColor) ? "inherit" : Model.BrandNameColor);
+  }
+</style>

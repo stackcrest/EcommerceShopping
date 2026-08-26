@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Maintenance Mode";
+    var enabled = (bool)(ViewBag.Enabled ?? false);
+    var setting = ViewBag.Setting as WebsiteSettingDto;
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Maintenance Mode</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Maintenance</span></div>
+    </div>
+</div>
+<div class="admin-card">
+    <div class="admin-card-body">
+        <p>Current status:
+            <span class="admin-badge @(enabled ? "warning" : "success")">@(enabled ? "Maintenance ON" : "Store live")</span>
+        </p>
+        <p class="admin-text-muted">When enabled, storefront middleware (or layout) can read the <code>MaintenanceMode</code> website setting and show a holding page.</p>
+        <form asp-action="Toggle" method="post" class="admin-d-flex admin-gap-1">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@setting?.Id" />
+            @if (enabled)
+            {
+                <input type="hidden" name="enabled" value="false" />
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-play"></i> Disable maintenance</button>
+            }
+            else
+            {
+                <input type="hidden" name="enabled" value="true" />
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-pause"></i> Enable maintenance</button>
+            }
+        </form>
+    </div>
+</div>

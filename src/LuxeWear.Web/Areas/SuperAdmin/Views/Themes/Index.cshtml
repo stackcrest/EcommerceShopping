@@ -1,0 +1,297 @@
+@model IReadOnlyList<ThemeSettingDto>
+@{
+    ViewData["Title"] = "UI Designer";
+    var groups = Model?.GroupBy(s => s.Group).OrderBy(g => g.Key).ToList() ?? new List<IGrouping<string, ThemeSettingDto>>();
+    var colorSettings = Model?.Where(s => s.Group?.ToLower() == "colors").ToList() ?? new List<ThemeSettingDto>();
+    var fontSettings = Model?.Where(s => s.Group?.ToLower() == "fonts" || s.Group?.ToLower() == "typography").ToList() ?? new List<ThemeSettingDto>();
+    var otherSettings = Model?.Where(s => s.Group?.ToLower() != "colors" && s.Group?.ToLower() != "fonts" && s.Group?.ToLower() != "typography").ToList() ?? new List<ThemeSettingDto>();
+}
+
+<!-- Page Header -->
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">UI Designer</h2>
+        <div class="admin-breadcrumb">
+            <a href="/SuperAdmin">Home</a>
+            <span>/</span>
+            <span>Themes</span>
+        </div>
+    </div>
+    <div class="admin-d-flex admin-gap-1">
+        <a href="/" target="_blank" class="admin-btn admin-btn-outline">
+            <i class="bi bi-eye"></i> Preview Store
+        </a>
+        <button type="button" class="admin-btn admin-btn-outline" id="resetDefaults">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset Defaults
+        </button>
+    </div>
+</div>
+
+<!-- Preview Banner -->
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-palette2"></i>
+    <div>
+        <strong>Theme Designer</strong> — Customize your storefront's colors and typography. Changes apply after saving.
+    </div>
+</div>
+
+<form asp-action="Update" method="post">
+    @Html.AntiForgeryToken()
+    
+    <div class="row g-4">
+        <!-- Live Preview -->
+        <div class="col-lg-4">
+            <div class="admin-card" style="position:sticky;top:80px">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title"><i class="bi bi-phone me-2"></i>Live Preview</h3>
+                </div>
+                <div class="admin-card-body" style="padding:0">
+                    <div id="themePreview" style="padding:1.5rem;background:#f8f9fa;min-height:400px">
+                        <!-- Preview Header -->
+                        <div style="background:var(--preview-bg, #1a1a2e);padding:1rem;border-radius:8px 8px 0 0">
+                            <div style="color:var(--preview-accent, #c9a050);font-weight:600;font-family:var(--preview-font-display, Georgia)">
+                                LuxeWear
+                            </div>
+                        </div>
+                        <!-- Preview Content -->
+                        <div style="background:#fff;padding:1rem;border-radius:0 0 8px 8px">
+                            <h4 style="font-family:var(--preview-font-display, Georgia);color:var(--preview-text, #1a1a2e);margin:0 0 0.5rem">
+                                Featured Collection
+                            </h4>
+                            <p style="font-family:var(--preview-font-body, sans-serif);color:#666;font-size:0.875rem;margin:0 0 1rem">
+                                Discover our latest arrivals.
+                            </p>
+                            <button type="button" style="background:var(--preview-accent, #c9a050);color:#fff;border:none;padding:0.5rem 1rem;border-radius:4px;font-size:0.875rem;cursor:pointer">
+                                Shop Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme Settings -->
+        <div class="col-lg-8">
+            @{
+                var globalIndex = 0;
+            }
+            
+            <!-- Colors Section -->
+            @if (colorSettings.Any())
+            {
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 class="admin-card-title"><i class="bi bi-palette me-2"></i>Color Palette</h3>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="row g-3">
+                            @foreach (var setting in colorSettings)
+                            {
+                                var colorValue = setting.Value?.StartsWith("#") == true ? setting.Value : "#000000";
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="admin-form-group" style="margin:0">
+                                        <input type="hidden" name="settings[@globalIndex].Id" value="@setting.Id" />
+                                        <input type="hidden" name="settings[@globalIndex].Key" value="@setting.Key" />
+                                        <input type="hidden" name="settings[@globalIndex].Group" value="@setting.Group" />
+                                        
+                                        <label class="admin-form-label">@setting.Key.Replace("_", " ")</label>
+                                        <div class="admin-d-flex admin-gap-1 admin-align-center">
+                                            <input type="color" 
+                                                   name="settings[@globalIndex].Value" 
+                                                   value="@colorValue"
+                                                   class="color-picker"
+                                                   data-preview-var="@GetPreviewVar(setting.Key)"
+                                                   style="width:48px;height:40px;border:1px solid var(--admin-border);border-radius:8px;cursor:pointer;padding:2px" />
+                                            <input type="text" 
+                                                   value="@colorValue" 
+                                                   class="admin-form-control color-text"
+                                                   style="flex:1;text-transform:uppercase;font-family:monospace"
+                                                   pattern="^#[0-9A-Fa-f]{6}$" />
+                                        </div>
+                                    </div>
+                                </div>
+                                globalIndex++;
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            <!-- Typography Section -->
+            @if (fontSettings.Any())
+            {
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 class="admin-card-title"><i class="bi bi-fonts me-2"></i>Typography</h3>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="admin-form-row">
+                            @foreach (var setting in fontSettings)
+                            {
+                                <div class="admin-form-group">
+                                    <input type="hidden" name="settings[@globalIndex].Id" value="@setting.Id" />
+                                    <input type="hidden" name="settings[@globalIndex].Key" value="@setting.Key" />
+                                    <input type="hidden" name="settings[@globalIndex].Group" value="@setting.Group" />
+                                    
+                                    <label class="admin-form-label">@setting.Key.Replace("_", " ")</label>
+                                    @if (setting.Key.ToLower().Contains("family"))
+                                    {
+                                        <select name="settings[@globalIndex].Value" 
+                                                class="admin-form-control admin-form-select font-select"
+                                                data-preview-var="@GetPreviewVar(setting.Key)">
+                                            <option value="Georgia, serif" selected="@(setting.Value?.Contains("Georgia") == true)">Georgia (Serif)</option>
+                                            <option value="'Cormorant Garamond', serif" selected="@(setting.Value?.Contains("Cormorant") == true)">Cormorant Garamond</option>
+                                            <option value="'Playfair Display', serif" selected="@(setting.Value?.Contains("Playfair") == true)">Playfair Display</option>
+                                            <option value="'Inter', sans-serif" selected="@(setting.Value?.Contains("Inter") == true)">Inter (Sans)</option>
+                                            <option value="'Outfit', sans-serif" selected="@(setting.Value?.Contains("Outfit") == true)">Outfit</option>
+                                            <option value="system-ui, sans-serif" selected="@(setting.Value?.Contains("system") == true)">System Default</option>
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <input type="text" 
+                                               name="settings[@globalIndex].Value" 
+                                               value="@setting.Value" 
+                                               class="admin-form-control"
+                                               placeholder="Enter @setting.Key.Replace("_", " ").ToLower()" />
+                                    }
+                                </div>
+                                globalIndex++;
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            <!-- Other Settings -->
+            @if (otherSettings.Any())
+            {
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 class="admin-card-title"><i class="bi bi-sliders me-2"></i>Other Settings</h3>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="admin-form-row">
+                            @foreach (var setting in otherSettings)
+                            {
+                                <div class="admin-form-group">
+                                    <input type="hidden" name="settings[@globalIndex].Id" value="@setting.Id" />
+                                    <input type="hidden" name="settings[@globalIndex].Key" value="@setting.Key" />
+                                    <input type="hidden" name="settings[@globalIndex].Group" value="@setting.Group" />
+                                    
+                                    <label class="admin-form-label">@setting.Key.Replace("_", " ")</label>
+                                    <input type="text" 
+                                           name="settings[@globalIndex].Value" 
+                                           value="@setting.Value" 
+                                           class="admin-form-control"
+                                           placeholder="Enter value" />
+                                </div>
+                                globalIndex++;
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            @if (!Model?.Any() ?? true)
+            {
+                <div class="admin-card">
+                    <div class="admin-card-body">
+                        <div class="admin-empty">
+                            <i class="bi bi-palette2"></i>
+                            <h3>No theme settings configured</h3>
+                            <p>Theme settings will appear here once configured in the database.</p>
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            @if (Model?.Any() ?? false)
+            {
+                <!-- Save Button -->
+                <div class="admin-card">
+                    <div class="admin-card-body">
+                        <div class="admin-d-flex admin-justify-between admin-align-center">
+                            <div class="admin-text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Changes will be applied to the storefront after saving.
+                            </div>
+                            <button type="submit" class="admin-btn admin-btn-primary">
+                                <i class="bi bi-check-lg"></i> Save Theme
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+@functions {
+    string GetPreviewVar(string key)
+    {
+        return key.ToLower() switch
+        {
+            var k when k.Contains("primary") || k.Contains("accent") => "--preview-accent",
+            var k when k.Contains("background") || k.Contains("bg") => "--preview-bg",
+            var k when k.Contains("text") => "--preview-text",
+            var k when k.Contains("display") || k.Contains("heading") => "--preview-font-display",
+            var k when k.Contains("body") => "--preview-font-body",
+            _ => ""
+        };
+    }
+}
+
+@section Scripts {
+<script>
+    // Sync color picker with text input
+    document.querySelectorAll('.color-picker').forEach(picker => {
+        const textInput = picker.parentElement.querySelector('.color-text');
+        const previewVar = picker.dataset.previewVar;
+        
+        picker.addEventListener('input', function() {
+            textInput.value = this.value.toUpperCase();
+            if (previewVar) {
+                document.getElementById('themePreview').style.setProperty(previewVar, this.value);
+            }
+        });
+        
+        textInput.addEventListener('input', function() {
+            if (/^#[0-9A-Fa-f]{6}$/.test(this.value)) {
+                picker.value = this.value;
+                if (previewVar) {
+                    document.getElementById('themePreview').style.setProperty(previewVar, this.value);
+                }
+            }
+        });
+        
+        // Initialize preview
+        if (previewVar && picker.value) {
+            document.getElementById('themePreview').style.setProperty(previewVar, picker.value);
+        }
+    });
+    
+    // Sync font selects with preview
+    document.querySelectorAll('.font-select').forEach(select => {
+        const previewVar = select.dataset.previewVar;
+        
+        select.addEventListener('change', function() {
+            if (previewVar) {
+                document.getElementById('themePreview').style.setProperty(previewVar, this.value);
+            }
+        });
+        
+        // Initialize preview
+        if (previewVar && select.value) {
+            document.getElementById('themePreview').style.setProperty(previewVar, select.value);
+        }
+    });
+    
+    // Reset defaults button
+    document.getElementById('resetDefaults')?.addEventListener('click', function() {
+        if (confirm('Are you sure you want to reset all theme settings to defaults? This will reload the page without saving.')) {
+            location.reload();
+        }
+    });
+</script>
+}

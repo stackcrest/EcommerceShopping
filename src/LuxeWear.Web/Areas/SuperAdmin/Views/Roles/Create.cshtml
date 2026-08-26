@@ -1,0 +1,25 @@
+@model ApplicationRole
+@{
+    ViewData["Title"] = "Create Role";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Create Role</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><a asp-action="Index">Roles</a><span>/</span><span>Create</span></div>
+    </div>
+</div>
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <div class="admin-form-row">
+                <div class="admin-form-group"><label class="admin-form-label">Name</label><input class="admin-form-control" name="name" value="@Model?.Name" required /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Description</label><input class="admin-form-control" name="description" value="@Model?.Description" /></div>
+            </div>
+        </div>
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <button type="submit" class="admin-btn admin-btn-primary">Create</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,101 @@
+@model LuxeWear.Domain.Entities.Finance.CommissionRule
+@using LuxeWear.Domain.Enums
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Create commission rule" : "Edit commission rule";
+    var isEdit = Model.Id != Guid.Empty;
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@ViewData["Title"]</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><a asp-action="Index">Commission</a><span>/</span><span>@(isEdit ? "Edit" : "Create")</span></div>
+    </div>
+</div>
+@if (TempData["Error"] is string err)
+{
+    <div class="admin-alert admin-alert-danger admin-mb-3"><i class="bi bi-exclamation-triangle"></i><div>@err</div></div>
+}
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <div class="admin-form-row">
+                <div class="admin-form-group" style="flex:2">
+                    <label class="admin-form-label">Name</label>
+                    <input class="admin-form-control" asp-for="Name" required />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Type</label>
+                    <select class="admin-form-control admin-form-select" asp-for="Type" asp-items="ViewBag.CommissionTypes" id="commissionType"></select>
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Percentage</label>
+                    <input class="admin-form-control" asp-for="Percentage" type="number" step="0.01" min="0" max="100" required />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Fixed amount</label>
+                    <input class="admin-form-control" asp-for="FixedAmount" type="number" step="0.01" min="0" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Priority</label>
+                    <input class="admin-form-control" asp-for="Priority" type="number" />
+                </div>
+                <div class="admin-form-group commission-scope" data-type="@((int)CommissionType.Product)">
+                    <label class="admin-form-label">Product</label>
+                    <select class="admin-form-control admin-form-select" asp-for="ProductId" asp-items="ViewBag.Products">
+                        <option value="">— Select product —</option>
+                    </select>
+                </div>
+                <div class="admin-form-group commission-scope" data-type="@((int)CommissionType.Category)">
+                    <label class="admin-form-label">Category</label>
+                    <select class="admin-form-control admin-form-select" asp-for="CategoryId" asp-items="ViewBag.Categories">
+                        <option value="">— Select category —</option>
+                    </select>
+                </div>
+                <div class="admin-form-group commission-scope" data-type="@((int)CommissionType.Brand)">
+                    <label class="admin-form-label">Brand</label>
+                    <select class="admin-form-control admin-form-select" asp-for="BrandId" asp-items="ViewBag.Brands">
+                        <option value="">— Select brand —</option>
+                    </select>
+                </div>
+                <div class="admin-form-group commission-scope" data-type="@((int)CommissionType.Seller)">
+                    <label class="admin-form-label">Seller Id</label>
+                    <input class="admin-form-control" asp-for="SellerId" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Start date</label>
+                    <input class="admin-form-control" asp-for="StartDate" type="date" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">End date</label>
+                    <input class="admin-form-control" asp-for="EndDate" type="date" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Active</label>
+                    <select class="admin-form-control admin-form-select" asp-for="IsActive">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <button type="submit" class="admin-btn admin-btn-primary">Save rule</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+        </div>
+    </div>
+</form>
+<script>
+(() => {
+  const typeSelect = document.getElementById('commissionType');
+  const scopes = document.querySelectorAll('.commission-scope');
+  const sync = () => {
+    const value = typeSelect?.value;
+    scopes.forEach(el => {
+      el.style.display = el.getAttribute('data-type') === value ? '' : 'none';
+    });
+  };
+  typeSelect?.addEventListener('change', sync);
+  sync();
+})();
+</script>

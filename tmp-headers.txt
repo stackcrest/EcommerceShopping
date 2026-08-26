@@ -1,0 +1,13 @@
+HTTP/1.1 302 Found
+Content-Length: 0
+Date: Mon, 27 Jul 2026 16:33:00 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Location: /Admin
+Pragma: no-cache
+Set-Cookie: LuxeWear.Auth=CfDJ8Flry9Ks1qpCnr_d1GnifqOqYwA2NAwu6q4LV0HNfx3w4Z8aaxjcDWicbHFUh7GfaS8B4ex71NQng7G80vm3uDyYVJ6GpgTLxPkL2XWVEwjv3rPAVQZVdbHMn1-FIHJtOARb_OeF3Hn6SVr84wMprd6kokNoLnzcbYo0IjAFxB6LbOjqkSfs0G2VAx1ol8qrWouHiBX-ms-FbQDntaEEi-Djwak0z8iBXYOw1HjwxpDtIT1g8Lt16tWBUvqBMs-8P3wjWt-fslvbw4RlbX5wEgrBkle43o9Z3tmc9mNM4W9jjUSfNuoR0cEOAes4Xw8Lcm0nHFdYvGCeIzsNnrzkTaCYyYWeH7bZaOFV--XDm_-Pwe8KjBk0VS9CjNbX8phP4am7MgOd-SJEhlSUpFxagPjnjFolv6Fi2o5mRo2VWUN61Q2_AY4yKk78ENcTCsR66GqjrsXHW_U9h1cHaCOtoGERmnKtldr2zGn_cKX5FJyblAIBVeCanKXDjxEtZ-k2li32AzQI5P0L9GPZWZOq0hZj0DCV6J_NmLgWWAIWGD8YG3T82wrEwfHULkNXh-vl1DYPihzK69owF-M4Whymvxn0fPfu4uCXCn4StZySl3jPEf8bL5wNIG_zOYLr5z64HMwTlwmF_4DoRS7Q3_YFC-PgS_f64Ied669LjUyEnxoO3tKOExdZOz4Wd19l8fovXAXyFOfyEf-0mthZGokNAvaIK-plZ3nUXvm06kVIjDY78spnbDtGawe6i7w__83T-YGGJS_9LMxqhCWmLpT0-UW0sd3_MHPCNJJxF5ms5cFRmGVyiAkflBc5084A1jTxknruncqnJpne7z2NndM-GKs; path=/; samesite=lax; httponly
+X-Rate-Limit-Limit: 1m
+X-Rate-Limit-Remaining: 119
+X-Rate-Limit-Reset: 2026-07-27T16:34:00.7898690Z
+

@@ -1,0 +1,23 @@
+# Multi-stage Dockerfile for LuxeWear.Api (ASP.NET Core 8 Web API)
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY LuxeWear.sln ./
+COPY Directory.Build.props ./
+COPY src/LuxeWear.Domain/LuxeWear.Domain.csproj src/LuxeWear.Domain/
+COPY src/LuxeWear.Application/LuxeWear.Application.csproj src/LuxeWear.Application/
+COPY src/LuxeWear.Infrastructure/LuxeWear.Infrastructure.csproj src/LuxeWear.Infrastructure/
+COPY src/LuxeWear.Api/LuxeWear.Api.csproj src/LuxeWear.Api/
+
+RUN dotnet restore src/LuxeWear.Api/LuxeWear.Api.csproj
+
+COPY src/ ./src/
+RUN dotnet publish src/LuxeWear.Api/LuxeWear.Api.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "LuxeWear.Api.dll"]

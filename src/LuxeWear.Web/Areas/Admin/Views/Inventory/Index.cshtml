@@ -1,0 +1,122 @@
+@model PagedResult<ProductListDto>
+@{
+    ViewData["Title"] = "Stock Management";
+    var search = ViewBag.Search as string ?? "";
+    var lowStockOnly = ViewBag.LowStockOnly as bool? ?? false;
+    var lowStock = ViewBag.LowStock as IReadOnlyList<ProductListDto> ?? Array.Empty<ProductListDto>();
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Stock Management</h2>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Inventory</span>
+        </div>
+    </div>
+</div>
+
+<div class="admin-stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon danger"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Low Stock Items</div>
+            <div class="admin-stat-value">@(ViewBag.LowStockCount ?? 0)</div>
+        </div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-icon info"><i class="bi bi-box-seam"></i></div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-label">Listed Products</div>
+            <div class="admin-stat-value">@(Model?.TotalCount ?? 0)</div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-filters">
+        <form method="get" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap;flex:1">
+            <div style="position:relative;flex:1;min-width:200px;max-width:300px;">
+                <i class="bi bi-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--admin-text-muted)"></i>
+                <input name="search" value="@search" placeholder="Search products..." class="admin-form-control" style="padding-left:36px" />
+            </div>
+            <label class="admin-d-flex admin-gap-1" style="align-items:center;margin:0">
+                <input type="checkbox" name="lowStockOnly" value="true" @(lowStockOnly ? "checked" : null) /> Low stock only
+            </label>
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Clear</a>
+        </form>
+    </div>
+
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Current Stock</th>
+                    <th>Adjust</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model?.Items != null && Model.Items.Any())
+                {
+                    foreach (var p in Model.Items)
+                    {
+                        var stockClass = p.StockQuantity <= 5 ? "danger" : (p.StockQuantity <= 20 ? "warning" : "success");
+                        <tr>
+                            <td>
+                                <div class="admin-fw-bold">@p.Name</div>
+                                <small class="admin-text-muted">@(p.BrandName ?? "—") · @(p.CategoryName ?? "—")</small>
+                            </td>
+                            <td><code>@p.Sku</code></td>
+                            <td><span class="admin-badge @stockClass">@p.StockQuantity units</span></td>
+                            <td>
+                                <form asp-action="AdjustStock" method="post" class="admin-d-flex admin-gap-1" style="flex-wrap:wrap">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@p.Id" />
+                                    <input type="number" name="quantityDelta" class="admin-form-control" style="width:100px" placeholder="+/-" required />
+                                    <input type="text" name="notes" class="admin-form-control" style="width:140px" placeholder="Notes" />
+                                    <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4">
+                            <div class="admin-empty">
+                                <i class="bi bi-archive"></i>
+                                <h3>No products found</h3>
+                                <p>Adjust filters or add products first.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model is { TotalPages: > 1 })
+    {
+        <div class="admin-pagination">
+            <div class="admin-pagination-info">
+                Showing @((Model.Page - 1) * Model.PageSize + 1) to @Math.Min(Model.Page * Model.PageSize, Model.TotalCount) of @Model.TotalCount
+            </div>
+            <div class="admin-pagination-nav">
+                @if (Model.Page > 1)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@search" asp-route-lowStockOnly="@lowStockOnly"><i class="bi bi-chevron-left"></i></a>
+                }
+                <span class="active">@Model.Page</span>
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@search" asp-route-lowStockOnly="@lowStockOnly"><i class="bi bi-chevron-right"></i></a>
+                }
+            </div>
+        </div>
+    }
+</div>

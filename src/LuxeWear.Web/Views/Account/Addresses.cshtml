@@ -1,0 +1,74 @@
+@model List<AddressDto>
+@{
+    ViewData["Title"] = "Addresses";
+    var defaultName = ViewBag.DefaultFullName as string ?? "";
+    var defaultPhone = ViewBag.DefaultPhone as string ?? "";
+}
+<section class="lw-page">
+    <h1>Addresses</h1>
+    @foreach (var a in Model)
+    {
+        <div class="lw-quote">
+            <strong>@a.Label</strong>@(a.IsDefault ? " · Default" : "") — @a.FullName<br />
+            @a.AddressLine1@(string.IsNullOrWhiteSpace(a.AddressLine2) ? "" : $", {a.AddressLine2}")<br />
+            @a.City, @a.State @a.PostalCode · @a.Country
+        </div>
+    }
+
+    <h2 style="font-family:var(--lw-font-display);margin-top:2rem">Add address</h2>
+    <div class="lw-checkout-account" style="max-width:520px;margin-bottom:1rem">
+        <div class="lw-checkout-account-head">
+            <strong>Using your account details</strong>
+            <span class="meta">Name and phone are filled from your profile.</span>
+        </div>
+        <div class="lw-checkout-account-grid">
+            <div>
+                <span class="lw-eyebrow">Name</span>
+                <div>@(string.IsNullOrWhiteSpace(defaultName) ? "—" : defaultName)</div>
+            </div>
+            <div>
+                <span class="lw-eyebrow">Phone</span>
+                <div>@(string.IsNullOrWhiteSpace(defaultPhone) ? "—" : defaultPhone)</div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Addresses" method="post" class="lw-form" style="max-width:520px" data-address-root>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="FullName" value="@defaultName" data-address-name />
+        <input type="hidden" name="Phone" value="@defaultPhone" data-address-phone />
+        <input type="hidden" name="Latitude" data-address-lat />
+        <input type="hidden" name="Longitude" data-address-lng />
+
+        <div class="lw-address-toolbar">
+            <div class="field" style="flex:1;margin:0">
+                <label>Label</label>
+                <input name="Label" value="Home" />
+            </div>
+            <button type="button" class="lw-btn lw-btn-ghost lw-btn-sm" data-use-location style="align-self:flex-end">
+                <i class="fa-solid fa-location-crosshairs"></i> Use current location
+            </button>
+        </div>
+        <p class="meta" data-location-status aria-live="polite"></p>
+
+        <div class="field"><label>Address</label><input name="AddressLine1" required data-address-line1 /></div>
+        <div class="field"><label>Address 2</label><input name="AddressLine2" data-address-line2 /></div>
+        <div class="lw-form-grid is-2">
+            <div class="field"><label>City</label><input name="City" required data-address-city /></div>
+            <div class="field"><label>State</label><input name="State" required data-address-state /></div>
+        </div>
+        <div class="lw-form-grid is-2">
+            <div class="field"><label>Postal code</label><input name="PostalCode" required data-address-postal /></div>
+            <div class="field"><label>Country</label><input name="Country" value="India" required data-address-country /></div>
+        </div>
+        <label class="lw-check">
+            <input type="checkbox" name="IsDefault" value="true" />
+            <span>Set as default delivery address</span>
+        </label>
+        <button class="lw-btn lw-btn-primary" type="submit">Save address</button>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/address-location.js" asp-append-version="true"></script>
+}

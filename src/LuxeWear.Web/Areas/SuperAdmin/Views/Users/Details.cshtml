@@ -1,0 +1,20 @@
+@model UserEditVm
+@{
+    ViewData["Title"] = "User Details";
+    var locked = Model.LockoutEnd.HasValue && Model.LockoutEnd > DateTimeOffset.UtcNow;
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@Model.FirstName @Model.LastName</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><a asp-action="Index">Users</a><span>/</span><span>Details</span></div>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="admin-btn admin-btn-primary">Edit</a>
+</div>
+<div class="admin-card">
+    <div class="admin-card-body">
+        <p><strong>Email:</strong> @Model.Email</p>
+        <p><strong>Phone:</strong> @(Model.PhoneNumber ?? "—")</p>
+        <p><strong>Status:</strong> @(Model.IsActive ? "Active" : "Inactive") @(locked ? "(Locked)" : "")</p>
+        <p><strong>Roles:</strong> @string.Join(", ", Model.SelectedRoles)</p>
+    </div>
+</div>

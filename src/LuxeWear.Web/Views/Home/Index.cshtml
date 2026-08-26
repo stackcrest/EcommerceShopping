@@ -1,0 +1,28 @@
+﻿@model HomepageDto
+@using LuxeWear.Application.DTOs.Cms
+@using LuxeWear.Web.Models
+@{
+    ViewData["Title"] = "Home";
+    var layout = Model.Layout ?? HomePageLayoutConfig.CreateDefault();
+    var theme = layout.Theme ?? new HomePageThemeConfig();
+}
+<style>
+  :root {
+    --hp-section-spacing: @(theme.SectionSpacing)px;
+    --hp-card-spacing: @(theme.CardSpacing)px;
+    --hp-container-pad: @(theme.ContainerPadding)px;
+    --hp-container-pad-m: @(theme.ContainerPaddingMobile)px;
+    --hp-heading: @(theme.HeadingFontSize)px;
+    --hp-heading-m: @(theme.MobileHeadingFontSize)px;
+    --hp-radius: @(theme.BorderRadius)px;
+    --hp-card-radius: @(layout.ProductCard?.BorderRadius ?? 0)px;
+  }
+</style>
+
+<div class="hp-home" data-hp-home data-hp-sections="@layout.VisibleSections().Count()" data-hp-version="@layout.Version">
+@* Homepage layout from SuperAdmin — sections: @layout.VisibleSections().Count() / @layout.Sections.Count *@
+@foreach (var section in layout.VisibleSections())
+{
+    <partial name="_HomeSection" model="new HomePageSectionViewModel { Home = Model, Section = section, Layout = layout }" />
+}
+</div>

@@ -1,0 +1,308 @@
+@model ProductDetailDto
+@{
+    ViewData["Title"] = Model.Name;
+    var primary = Model.Images.FirstOrDefault(i => i.IsPrimary)?.ImageUrl
+        ?? Model.PrimaryImageUrl
+        ?? Model.Images.FirstOrDefault()?.ImageUrl
+        ?? "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&q=80";
+    var discount = Model.IsOnSale && Model.BasePrice > 0
+        ? (int)Math.Round((1 - (Model.EffectivePrice / Model.BasePrice)) * 100)
+        : 0;
+    var isStaff = User.IsInRole(LuxeWear.Domain.Constants.Roles.Admin)
+        || User.IsInRole(LuxeWear.Domain.Constants.Roles.SuperAdmin);
+    var sizes = Model.Variants.Where(v => !string.IsNullOrWhiteSpace(v.Size)).Select(v => v.Size!).Distinct().ToList();
+    var colors = Model.Variants.Where(v => !string.IsNullOrWhiteSpace(v.Color)).Select(v => v.Color!).Distinct().ToList();
+}
+<section class="lw-pdp">
+    <div>
+        <nav class="lw-breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span class="sep">/</span>
+            <a asp-controller="Shop" asp-action="Index">Shop</a>
+            @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+            {
+                <span class="sep">/</span>
+                <span>@Model.CategoryName</span>
+            }
+            <span class="sep">/</span>
+            <span>@Model.Name</span>
+        </nav>
+
+        <div class="lw-gallery-main" title="Click to zoom">
+            <img src="@primary" alt="@Model.Name" id="pdpMainImage" />
+        </div>
+        @if (Model.Images.Any())
+        {
+            <div class="lw-gallery-thumbs">
+                @foreach (var img in Model.Images.Take(6))
+                {
+                    <button type="button" data-gallery-thumb="@img.ImageUrl" class="@(img.ImageUrl == primary ? "is-active" : "")" aria-label="View image">
+                        <img src="@img.ImageUrl" alt="@(img.AltText ?? Model.Name)" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="lw-pdp-info">
+        <span class="lw-eyebrow">@(Model.BrandName ?? "LuxeWear")</span>
+        <h1 class="lw-pdp-title">@Model.Name</h1>
+
+        @if (Model.ReviewCount > 0)
+        {
+            <div class="lw-product-rating" style="margin-bottom:0.75rem">
+                <span class="lw-stars" aria-hidden="true">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        <i class="fa-@(s <= Math.Round(Model.AverageRating) ? "solid" : "regular") fa-star"></i>
+                    }
+                </span>
+                <span>@Model.AverageRating.ToString("0.0") · @Model.ReviewCount reviews</span>
+            </div>
+        }
+
+        <div class="lw-pdp-price">
+            @if (Model.IsOnSale)
+            {
+                <span class="lw-price-sale">₹@Model.EffectivePrice.ToString("N0")</span>
+                <span class="lw-price-was">₹@Model.BasePrice.ToString("N0")</span>
+                @if (discount > 0)
+                {
+                    <span class="lw-pill is-sale">Save @discount%</span>
+                }
+            }
+            else
+            {
+                <span>₹@Model.EffectivePrice.ToString("N0")</span>
+            }
+        </div>
+
+        <p class="lw-pdp-lead">@(Model.ShortDescription ?? Model.Description)</p>
+
+        @if (sizes.Any())
+        {
+            <div class="lw-eyebrow">Size</div>
+            <div class="lw-variant-row" id="sizeRow" role="group" aria-label="Size">
+                @foreach (var s in sizes)
+                {
+                    <button type="button" class="lw-chip" data-size="@s">@s</button>
+                }
+            </div>
+        }
+
+        @if (colors.Any())
+        {
+            <div class="lw-eyebrow">Colour</div>
+            <div class="lw-variant-row" id="colorRow" role="group" aria-label="Colour">
+                @foreach (var c in colors)
+                {
+                    <button type="button" class="lw-chip" data-color="@c">@c</button>
+                }
+            </div>
+        }
+
+        @if (isStaff)
+        {
+            <p class="lw-atc-staff lw-pdp-staff-note">Staff accounts cannot add items to the bag. Use a customer account to shop.</p>
+        }
+        else
+        {
+            <div class="lw-pdp-actions">
+                <div class="lw-atc lw-atc-lg"
+                     data-atc
+                     data-product-id="@Model.Id"
+                     data-variant-input="#variantId"
+                     data-max="20">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="variantId" name="ProductVariantId" value="@(Model.Variants.FirstOrDefault()?.Id)" />
+                    <button type="button" class="lw-atc-add" data-atc-add>Add to bag</button>
+                    <div class="lw-atc-stepper" data-atc-stepper hidden>
+                        <button type="button" class="lw-atc-btn" data-atc-dec aria-label="Decrease">−</button>
+                        <span class="lw-atc-qty" data-atc-qty>0</span>
+                        <button type="button" class="lw-atc-btn" data-atc-inc aria-label="Increase">+</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Wishlist" asp-action="Add" method="post" class="lw-pdp-actions" style="margin-top:0.65rem">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <button class="lw-btn lw-btn-ghost" type="submit">
+                    <i class="fa-regular fa-heart"></i> Save to wishlist
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="lw-pdp-actions" style="margin-top:0.65rem">
+                <a class="lw-btn lw-btn-ghost" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Sign in to save</a>
+            </div>
+        }
+
+        <div class="lw-pdp-trust">
+            <div class="lw-pdp-trust-item"><i class="fa-solid fa-truck"></i> Free ship over ₹999</div>
+            <div class="lw-pdp-trust-item"><i class="fa-solid fa-rotate-left"></i> Easy returns</div>
+            <div class="lw-pdp-trust-item"><i class="fa-solid fa-shield-halved"></i> Secure checkout</div>
+        </div>
+
+        <div class="lw-accordion">
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="true">
+                    Details <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="lw-accordion-panel">
+                    <div>
+                        <div class="lw-accordion-body">
+                            <p>@Model.Description</p>
+                            <ul class="lw-pdp-meta-list">
+                                @if (!string.IsNullOrWhiteSpace(Model.Material))
+                                {
+                                    <li><strong>Material</strong> @Model.Material</li>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(Model.Sku))
+                                {
+                                    <li><strong>SKU</strong> @Model.Sku</li>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+                                {
+                                    <li><strong>Category</strong> @Model.CategoryName</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="false">
+                    Care <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="lw-accordion-panel">
+                    <div>
+                        <div class="lw-accordion-body">
+                            <p>@(string.IsNullOrWhiteSpace(Model.CareInstructions) ? "Follow the care label sewn into the garment. Dry clean when recommended." : Model.CareInstructions)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lw-accordion-item">
+                <button type="button" class="lw-accordion-trigger" aria-expanded="false">
+                    Reviews <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="lw-accordion-panel">
+                    <div>
+                        <div class="lw-accordion-body">
+                            @if (!Model.Reviews.Any())
+                            {
+                                <p class="meta">No reviews yet — be the first to share a fitting note.</p>
+                            }
+                            @foreach (var r in Model.Reviews.Take(8))
+                            {
+                                <article class="lw-review-card">
+                                    <div class="lw-stars" aria-label="@r.Rating out of 5">
+                                        @for (var s = 1; s <= 5; s++)
+                                        {
+                                            <i class="fa-@(s <= r.Rating ? "solid" : "regular") fa-star"></i>
+                                        }
+                                    </div>
+                                    <p>@(r.Comment ?? r.Title)</p>
+                                    <div class="meta">@r.CreatedAt.ToString("MMM yyyy")</div>
+                                </article>
+                            }
+
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <form asp-controller="Review" asp-action="Create" method="post" class="lw-form" style="margin-top:1.25rem">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="ProductId" value="@Model.Id" />
+                                    <input type="hidden" name="returnSlug" value="@Model.Slug" />
+                                    <div class="lw-form-grid is-2">
+                                        <div class="field">
+                                            <label>Rating</label>
+                                            <select name="Rating">
+                                                @for (var i = 5; i >= 1; i--)
+                                                {
+                                                    <option value="@i">@i stars</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>Title</label>
+                                            <input name="Title" placeholder="Fit, fabric, finish…" />
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label>Comment</label>
+                                        <textarea name="Comment" rows="3" placeholder="Share your experience"></textarea>
+                                    </div>
+                                    <button class="lw-btn lw-btn-ghost" type="submit">Submit review</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (!isStaff)
+{
+    <div class="lw-pdp-sticky" data-pdp-sticky>
+        <div>
+            <p class="lw-pdp-sticky-name">@Model.Name</p>
+            <p class="lw-pdp-sticky-price">₹@Model.EffectivePrice.ToString("N0")</p>
+        </div>
+        <button type="button" class="lw-btn lw-btn-primary" data-pdp-sticky-add>Add to bag</button>
+    </div>
+}
+
+@if (Model.RelatedProducts.Any())
+{
+    <section class="lw-section">
+        <div class="lw-section-head">
+            <div>
+                <span class="lw-eyebrow">Continue</span>
+                <h2>You may also like</h2>
+            </div>
+        </div>
+        <div class="lw-product-grid">
+            @foreach (var p in Model.RelatedProducts)
+            {
+                <partial name="_ProductCard" model="p" />
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+<script>
+  var variants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Variants.Select(v => new { v.Id, v.Size, v.Color })));
+  function syncVariant() {
+    var size = document.querySelector('#sizeRow .lw-chip.is-active')?.dataset.size;
+    var color = document.querySelector('#colorRow .lw-chip.is-active')?.dataset.color;
+    var match = variants.find(function (v) {
+      return (!size || v.Size === size) && (!color || v.Color === color);
+    });
+    if (match) {
+      var input = document.getElementById('variantId');
+      if (input) {
+        input.value = match.Id;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }
+  document.querySelectorAll('#sizeRow .lw-chip, #colorRow .lw-chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.parentElement.querySelectorAll('.lw-chip').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      syncVariant();
+    });
+  });
+  document.querySelector('#sizeRow .lw-chip')?.classList.add('is-active');
+  document.querySelector('#colorRow .lw-chip')?.classList.add('is-active');
+  syncVariant();
+</script>
+}

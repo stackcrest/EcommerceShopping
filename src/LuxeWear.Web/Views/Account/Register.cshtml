@@ -1,0 +1,30 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Join";
+}
+<section class="lw-auth-shell">
+    <div class="lw-auth-visual" style="background-image:linear-gradient(160deg, rgba(26,26,26,.4), rgba(74,14,28,.55)), url('https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1200&q=80'); background-size:cover; background-position:center;">
+        <h2>Join the house</h2>
+        <p>Early access to drops, trunk shows, and member shipping perks.</p>
+    </div>
+    <div class="lw-auth-panel">
+        <span class="lw-eyebrow">Account</span>
+        <h1>Create account</h1>
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <form asp-action="Register" method="post" class="lw-form">
+            @Html.AntiForgeryToken()
+            <div class="lw-form-grid is-2">
+                <div class="field"><label asp-for="FirstName"></label><input asp-for="FirstName" required autocomplete="given-name" /></div>
+                <div class="field"><label asp-for="LastName"></label><input asp-for="LastName" required autocomplete="family-name" /></div>
+            </div>
+            <div class="field"><label asp-for="Email"></label><input asp-for="Email" type="email" required autocomplete="email" /></div>
+            <div class="field"><label asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" autocomplete="tel" /></div>
+            <div class="lw-form-grid is-2">
+                <div class="field"><label asp-for="Password"></label><input asp-for="Password" type="password" required autocomplete="new-password" /></div>
+                <div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" type="password" required autocomplete="new-password" /></div>
+            </div>
+            <button class="lw-btn lw-btn-primary" type="submit">Create account</button>
+        </form>
+        <p class="lw-auth-switch">Already a member? <a asp-action="Login">Sign in</a></p>
+    </div>
+</section>

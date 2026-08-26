@@ -1,0 +1,108 @@
+@model IReadOnlyList<CommissionReportDto>
+@using LuxeWear.Domain.Entities.Finance
+@{
+    ViewData["Title"] = "Commission";
+    var rules = ViewBag.Rules as List<CommissionRule> ?? new List<CommissionRule>();
+    var from = (DateTime)ViewBag.From;
+    var to = (DateTime)ViewBag.To;
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Commission</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Commission</span></div>
+    </div>
+    <div>
+        <a class="admin-btn admin-btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Add rule</a>
+    </div>
+</div>
+@if (TempData["Success"] is string ok)
+{
+    <div class="admin-alert admin-alert-success admin-mb-3"><i class="bi bi-check-circle"></i><div>@ok</div></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="admin-alert admin-alert-danger admin-mb-3"><i class="bi bi-exclamation-triangle"></i><div>@err</div></div>
+}
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-percent"></i>
+    <div>Report window: <strong>@from.ToString("dd MMM yyyy")</strong> → <strong>@to.ToString("dd MMM yyyy")</strong> (last 30 days).</div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Commission report</h3></div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead><tr><th>Product</th><th>Sales est.</th><th>Commission</th><th>Avg %</th><th>Txns</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@(r.ProductName ?? r.ProductId?.ToString() ?? "—")</td>
+                            <td>@r.TotalSales.ToString("N2")</td>
+                            <td>@r.CommissionAmount.ToString("N2")</td>
+                            <td>@r.AveragePercentage.ToString("N1")%</td>
+                            <td>@r.TransactionCount</td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="5" class="admin-text-muted text-center" style="padding:2rem">No commission transactions in this period.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Commission rules</h3>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Rule</th>
+                            <th>%</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var rule in rules)
+                    {
+                        <tr>
+                            <td>
+                                <div class="admin-fw-medium">@rule.Name</div>
+                                <small class="admin-text-muted">@rule.Type · @rule.StartDate.ToString("dd MMM yyyy")@(rule.EndDate.HasValue ? $" → {rule.EndDate:dd MMM yyyy}" : "")</small>
+                            </td>
+                            <td>@rule.Percentage.ToString("N2")%</td>
+                            <td>@rule.Priority</td>
+                            <td>
+                                <span class="admin-badge @(rule.IsActive ? "success" : "secondary")">@(rule.IsActive ? "Active" : "Inactive")</span>
+                            </td>
+                            <td class="text-end" style="white-space:nowrap">
+                                <a class="admin-btn admin-btn-sm admin-btn-outline" asp-action="Edit" asp-route-id="@rule.Id">Edit</a>
+                                <form asp-action="ToggleActive" asp-route-id="@rule.Id" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="admin-btn admin-btn-sm admin-btn-outline">@(rule.IsActive ? "Disable" : "Enable")</button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@rule.Id" method="post" style="display:inline" onsubmit="return confirm('Delete this commission rule?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!rules.Any())
+                    {
+                        <tr><td colspan="5" class="admin-text-muted text-center" style="padding:2rem">No commission rules configured. <a asp-action="Create">Add one</a>.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

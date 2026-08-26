@@ -1,0 +1,150 @@
+@model PagedResult<ProductListDto>
+@{
+    ViewData["Title"] = "Shop";
+    var filter = ViewBag.Filter as ProductFilterDto ?? new ProductFilterDto();
+    var categories = ViewBag.Categories as IReadOnlyList<CategoryTreeDto> ?? Array.Empty<CategoryTreeDto>();
+    var brands = ViewBag.Brands as IReadOnlyList<BrandDto> ?? Array.Empty<BrandDto>();
+}
+<section class="lw-shop">
+    <div class="lw-shop-topbar">
+        <nav class="lw-breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span class="sep">/</span>
+            <span>Shop</span>
+        </nav>
+        <button type="button" class="lw-filter-toggle" data-filter-open>
+            <i class="fa-solid fa-sliders"></i> Filters
+        </button>
+    </div>
+
+    <div class="lw-shop-layout">
+        <aside class="lw-filters" data-filters id="shopFilters" aria-label="Product filters">
+            <div class="lw-filters-head">
+                <div>
+                    <span class="lw-eyebrow">Refine</span>
+                    <h2 class="lw-filters-title">Filters</h2>
+                </div>
+                <button type="button" class="lw-icon-btn lw-filters-close" data-filter-close aria-label="Close filters">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form method="get" asp-action="Index" id="shopFilterForm">
+                <div class="lw-filter-group">
+                    <label for="filterSearch">Search</label>
+                    <input id="filterSearch" name="Search" value="@filter.Search" placeholder="Silk, watch, bag…" />
+                </div>
+                <div class="lw-filter-group">
+                    <label for="filterCategory">Category</label>
+                    <select id="filterCategory" name="CategoryId">
+                        <option value="">All categories</option>
+                        @foreach (var c in categories.SelectMany(x => new[] { x }.Concat(x.Children)))
+                        {
+                            if (filter.CategoryId == c.Id)
+                            {
+                                <option value="@c.Id" selected>@c.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="lw-filter-group">
+                    <label for="filterBrand">Brand</label>
+                    <select id="filterBrand" name="BrandId">
+                        <option value="">All brands</option>
+                        @foreach (var b in brands)
+                        {
+                            if (filter.BrandId == b.Id)
+                            {
+                                <option value="@b.Id" selected>@b.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@b.Id">@b.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="lw-filter-group">
+                    <label>Price range (₹)</label>
+                    <div class="lw-form-grid is-2">
+                        <input name="MinPrice" type="number" min="0" step="100" value="@filter.MinPrice" placeholder="Min" />
+                        <input name="MaxPrice" type="number" min="0" step="100" value="@filter.MaxPrice" placeholder="Max" />
+                    </div>
+                </div>
+                <input type="hidden" name="SortBy" id="filterSortValue" value="@filter.SortBy" />
+                <div class="lw-filters-actions">
+                    <a class="lw-btn lw-btn-ghost" asp-action="Index">Reset</a>
+                    <button class="lw-btn lw-btn-primary" type="submit">Apply</button>
+                </div>
+            </form>
+        </aside>
+
+        <div class="lw-shop-main">
+            <div class="lw-shop-toolbar">
+                <div>
+                    <span class="lw-eyebrow">Boutique</span>
+                    <h1 class="lw-shop-heading">Shop</h1>
+                    <p class="lw-shop-count">@(Model?.TotalCount ?? 0) pieces</p>
+                </div>
+                <div class="lw-sort-inline">
+                    <label for="filterSortDesktop">Sort</label>
+                    <select id="filterSortDesktop" data-sort-control>
+                        @if (string.IsNullOrEmpty(filter.SortBy))
+                        {
+                            <option value="" selected>Featured</option>
+                        }
+                        else
+                        {
+                            <option value="">Featured</option>
+                        }
+                        @if (filter.SortBy == "price_asc") { <option value="price_asc" selected>Price: low to high</option> } else { <option value="price_asc">Price: low to high</option> }
+                        @if (filter.SortBy == "price_desc") { <option value="price_desc" selected>Price: high to low</option> } else { <option value="price_desc">Price: high to low</option> }
+                        @if (filter.SortBy == "newest") { <option value="newest" selected>Newest</option> } else { <option value="newest">Newest</option> }
+                        @if (filter.SortBy == "rating") { <option value="rating" selected>Top rated</option> } else { <option value="rating">Top rated</option> }
+                    </select>
+                </div>
+            </div>
+
+            @if (Model?.Items == null || !Model.Items.Any())
+            {
+                <div class="lw-empty">
+                    <div class="lw-empty-icon"><i class="fa-solid fa-shirt"></i></div>
+                    <h3>No pieces found</h3>
+                    <p>Try clearing filters or browse the full collection.</p>
+                    <a class="lw-btn lw-btn-primary" asp-action="Index">View all products</a>
+                </div>
+            }
+            else
+            {
+                <div class="lw-product-grid">
+                    @foreach (var p in Model.Items)
+                    {
+                        <partial name="_ProductCard" model="p" />
+                    }
+                </div>
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="lw-pagination" aria-label="Pagination">
+                        @for (var i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <a class="@(i == Model.Page ? "is-active" : "")"
+                               asp-action="Index"
+                               asp-route-Page="@i"
+                               asp-route-Search="@filter.Search"
+                               asp-route-CategoryId="@filter.CategoryId"
+                               asp-route-BrandId="@filter.BrandId"
+                               asp-route-MinPrice="@filter.MinPrice"
+                               asp-route-MaxPrice="@filter.MaxPrice"
+                               asp-route-SortBy="@filter.SortBy">@i</a>
+                        }
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="lw-filter-backdrop" data-filter-backdrop hidden></div>
+</section>

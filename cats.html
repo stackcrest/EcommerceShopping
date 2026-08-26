@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Categories - LuxeWear Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/admin.css?v=cs2eqODX8JLE8B0uNsNq-FuplYyO_z8mrxyQPkpo7sI" />
+    
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <nav class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-brand">
+                <h4><i class="bi bi-gem"></i> LuxeWear</h4>
+                <small>Admin Panel</small>
+            </div>
+            <div class="admin-sidebar-nav">
+                <ul style="list-style:none;margin:0;padding:0">
+                    <!-- Main Navigation -->
+                    <li class="admin-nav-section">
+                        <div class="admin-nav-heading">Main</div>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+
+                    <!-- Catalog Section -->
+                    <li class="admin-nav-section">
+                        <div class="admin-nav-heading">Catalog</div>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Products">
+                            <i class="bi bi-box-seam"></i> Products
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link active" href="/Admin/Categories">
+                            <i class="bi bi-folder"></i> Categories
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Brands">
+                            <i class="bi bi-award"></i> Brands
+                        </a>
+                    </li>
+
+                    <!-- Sales Section -->
+                    <li class="admin-nav-section">
+                        <div class="admin-nav-heading">Sales</div>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Orders">
+                            <i class="bi bi-receipt"></i> Orders
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Customers">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Coupons">
+                            <i class="bi bi-percent"></i> Coupons
+                        </a>
+                    </li>
+
+                    <!-- Inventory Section -->
+                    <li class="admin-nav-section">
+                        <div class="admin-nav-heading">Inventory</div>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Inventory">
+                            <i class="bi bi-archive"></i> Stock Management
+                        </a>
+                    </li>
+
+                    <!-- Reports Section -->
+                    <li class="admin-nav-section">
+                        <div class="admin-nav-heading">Reports</div>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Reports">
+                            <i class="bi bi-bar-chart"></i> Analytics
+                        </a>
+                    </li>
+
+                    <!-- Support Section -->
+                    <li class="admin-nav-section">
+                        <div class="admin-nav-heading">Support</div>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Reviews">
+                            <i class="bi bi-star"></i> Reviews
+                        </a>
+                    </li>
+                    <li class="admin-nav-item">
+                        <a class="admin-nav-link " href="/Admin/Chat">
+                            <i class="bi bi-chat-dots"></i> Live Chat
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="admin-sidebar-footer">
+                <a href="/">
+                    <i class="bi bi-house"></i> Back to Store
+                </a>
+            </div>
+        </nav>
+
+        <!-- Overlay for mobile -->
+        <div class="admin-overlay" id="adminOverlay"></div>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="admin-header-left">
+                    <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Toggle menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="admin-header-title">Categories</h1>
+                </div>
+                <div class="admin-header-right">
+                    <div class="admin-header-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" placeholder="Search..." id="globalSearch" />
+                    </div>
+                    <div class="admin-user-info">
+                        <div>
+                            <div class="admin-user-name">admin@luxewear.com</div>
+                            <div class="admin-user-role">Administrator</div>
+                        </div>
+                        <div class="admin-user-avatar">AD</div>
+                    </div>
+                    <form method="post" style="margin:0" action="/Account/Logout">
+                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm" title="Logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="admin-content">
+                    <div class="admin-alert admin-alert-success">
+                        <i class="bi bi-check-circle"></i>
+                        <div>Category created.</div>
+                    </div>
+                
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Categories</h2>
+        <div class="admin-breadcrumb">
+            <a href="/Admin">Home</a>
+            <span>/</span>
+            <span>Categories</span>
+        </div>
+    </div>
+    <a class="admin-btn admin-btn-primary" href="/Admin/Categories/Create">
+        <i class="bi bi-plus-lg"></i> Add Category
+    </a>
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Parent</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th style="width:140px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Men&#x27;s Clothing</span>
+                            </td>
+                            <td><code>mens-clothing</code></td>
+                            <td>&#x2014;</td>
+                            <td>1</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/4182d4c7-effc-40e4-91eb-85ba945a860a">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/4182d4c7-effc-40e4-91eb-85ba945a860a">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Men&#x27;s Shirts</span>
+                            </td>
+                            <td><code>mens-shirts</code></td>
+                            <td>Men&#x27;s Clothing</td>
+                            <td>1</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/7141f821-1938-4be8-9adc-431d0bd790df">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/7141f821-1938-4be8-9adc-431d0bd790df">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Sneakers</span>
+                            </td>
+                            <td><code>sneakers</code></td>
+                            <td>Shoes</td>
+                            <td>1</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/f3b06449-ce84-46e9-924c-48bbcbd1c5fe">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/f3b06449-ce84-46e9-924c-48bbcbd1c5fe">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Tote Bags</span>
+                            </td>
+                            <td><code>tote-bags</code></td>
+                            <td>Bags</td>
+                            <td>1</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/f64ccf0f-3fc7-4a1f-9da7-77ae7bcec66c">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/f64ccf0f-3fc7-4a1f-9da7-77ae7bcec66c">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Women&#x27;s Dresses</span>
+                            </td>
+                            <td><code>womens-dresses</code></td>
+                            <td>Women&#x27;s Clothing</td>
+                            <td>1</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/be18ef61-c461-48f4-a73f-01340955c092">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/be18ef61-c461-48f4-a73f-01340955c092">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Heels</span>
+                            </td>
+                            <td><code>heels</code></td>
+                            <td>Shoes</td>
+                            <td>2</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/52261d2d-e240-48c9-8510-a2c7a36d7679">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/52261d2d-e240-48c9-8510-a2c7a36d7679">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Men&#x27;s Trousers</span>
+                            </td>
+                            <td><code>mens-trousers</code></td>
+                            <td>Men&#x27;s Clothing</td>
+                            <td>2</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/b4a4f541-d0cc-4edb-8d8f-1c39dee8ce74">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/b4a4f541-d0cc-4edb-8d8f-1c39dee8ce74">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Women&#x27;s Clothing</span>
+                            </td>
+                            <td><code>womens-clothing</code></td>
+                            <td>&#x2014;</td>
+                            <td>2</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/3c34f6d5-dbf3-40f3-9019-8c41cc4ec55f">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/3c34f6d5-dbf3-40f3-9019-8c41cc4ec55f">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Women&#x27;s Tops</span>
+                            </td>
+                            <td><code>womens-tops</code></td>
+                            <td>Women&#x27;s Clothing</td>
+                            <td>2</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/de04e40f-2d84-4e10-9bd9-4ac3fe0337f6">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/de04e40f-2d84-4e10-9bd9-4ac3fe0337f6">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Kids</span>
+                            </td>
+                            <td><code>kids</code></td>
+                            <td>&#x2014;</td>
+                            <td>3</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/339a03a5-7729-407d-81c7-ae9df6b4cf77">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/339a03a5-7729-407d-81c7-ae9df6b4cf77">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Shoes</span>
+                            </td>
+                            <td><code>shoes</code></td>
+                            <td>&#x2014;</td>
+                            <td>4</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/81782dd3-17b1-401a-8b05-8c8f42c1cf9f">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/81782dd3-17b1-401a-8b05-8c8f42c1cf9f">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Watches</span>
+                            </td>
+                            <td><code>watches</code></td>
+                            <td>&#x2014;</td>
+                            <td>5</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/5414faa5-f376-40ef-83ef-0a6bed38b3c1">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/5414faa5-f376-40ef-83ef-0a6bed38b3c1">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Sunglasses</span>
+                            </td>
+                            <td><code>sunglasses</code></td>
+                            <td>&#x2014;</td>
+                            <td>6</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/1906123d-00fb-4337-812d-0a7de9f95bb8">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/1906123d-00fb-4337-812d-0a7de9f95bb8">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Wallets</span>
+                            </td>
+                            <td><code>wallets</code></td>
+                            <td>&#x2014;</td>
+                            <td>7</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/6c528943-cf53-455b-be4b-1d899045a9f7">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/6c528943-cf53-455b-be4b-1d899045a9f7">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Bags</span>
+                            </td>
+                            <td><code>bags</code></td>
+                            <td>&#x2014;</td>
+                            <td>8</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/4145f67d-c46b-4eeb-802b-5464bf05649f">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/4145f67d-c46b-4eeb-802b-5464bf05649f">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Jewellery</span>
+                            </td>
+                            <td><code>jewellery</code></td>
+                            <td>&#x2014;</td>
+                            <td>9</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/5b5bd018-c34e-4df8-9780-d7fe4f06719c">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/5b5bd018-c34e-4df8-9780-d7fe4f06719c">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Accessories</span>
+                            </td>
+                            <td><code>accessories</code></td>
+                            <td>&#x2014;</td>
+                            <td>10</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/6a50a644-be03-4c70-a3d2-9b65e7157328">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/6a50a644-be03-4c70-a3d2-9b65e7157328">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Premium Collection</span>
+                                    <span class="admin-badge primary" style="margin-left:6px">Featured</span>
+                            </td>
+                            <td><code>premium-collection</code></td>
+                            <td>&#x2014;</td>
+                            <td>11</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/010e4c78-ad8f-495c-a41b-90b74275a638">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/010e4c78-ad8f-495c-a41b-90b74275a638">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">New Arrivals</span>
+                                    <span class="admin-badge primary" style="margin-left:6px">Featured</span>
+                            </td>
+                            <td><code>new-arrivals</code></td>
+                            <td>&#x2014;</td>
+                            <td>12</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/e6de940e-87a9-4363-89e4-ce0f87bf4685">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/e6de940e-87a9-4363-89e4-ce0f87bf4685">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Trending</span>
+                                    <span class="admin-badge primary" style="margin-left:6px">Featured</span>
+                            </td>
+                            <td><code>trending</code></td>
+                            <td>&#x2014;</td>
+                            <td>13</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/0394995b-20bf-47d9-be39-0e26eb06fe15">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/0394995b-20bf-47d9-be39-0e26eb06fe15">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="admin-fw-bold">Test Category Flow</span>
+                            </td>
+                            <td><code>test-category-flow</code></td>
+                            <td>&#x2014;</td>
+                            <td>99</td>
+                            <td>
+                                <span class="admin-badge success">Active</span>
+                            </td>
+                            <td>
+                                <div class="admin-d-flex admin-gap-1">
+                                    <a class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Edit" href="/Admin/Categories/Edit/c3a25963-87b0-4f96-a0f0-7dacd4726b2b">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" onsubmit="return confirm('Delete this category?');" action="/Admin/Categories/Delete/c3a25963-87b0-4f96-a0f0-7dacd4726b2b">
+                                        
+                                        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm admin-btn-icon" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Flry9Ks1qpCnr_d1GnifqMBZfbsg2zgUWsIspVqw9x3JNNU-Qc5GWg9qCXrSJdV5fQRIZn_ulhYT9C8Ew8gsmCwhb_NuEo3w0jFbcDtL4LG5hC9ichT0XqjgfWqBV8o-kHiu28Ol1T8wJqeL0i2gC20niKXLkKUdvMinGi8t78jknaUzXR6mC4rfI6WKvytJg" /></form>
+                                </div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('adminOverlay');
+            const toggle = document.getElementById('adminMenuToggle');
+
+            toggle?.addEventListener('click', function() {
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('show');
+            });
+
+            overlay?.addEventListener('click', function() {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('show');
+            });
+
+            // Auto-hide alerts after 5 seconds
+            document.querySelectorAll('.admin-alert').forEach(function(alert) {
+                setTimeout(function() {
+                    alert.style.opacity = '0';
+                    alert.style.transition = 'opacity 0.3s';
+                    setTimeout(function() { alert.remove(); }, 300);
+                }, 5000);
+            });
+        });
+    </script>
+    
+</body>
+</html>

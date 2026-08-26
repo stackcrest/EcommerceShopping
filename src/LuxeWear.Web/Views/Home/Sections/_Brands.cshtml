@@ -1,0 +1,32 @@
+@model LuxeWear.Web.Models.HomePageSectionViewModel
+@{
+    var brands = Model.Home.FeaturedBrands.Take(Math.Max(1, Model.Section.ProductsToShow)).ToList();
+    if (!brands.Any()) { return; }
+}
+<section class="lw-section lw-fullbleed lw-reveal hp-section" style="@Model.SectionStyle()" data-hp-section="@Model.Section.Id">
+    <div class="lw-collection-head">
+        <h2 class="lw-collection-title">@Model.ResolveTitle()</h2>
+        @if (Model.Section.ShowViewAll)
+        {
+            <a class="lw-view-all" href="@(Model.Section.ViewAllUrl ?? Url.Action("Index", "Brand"))">@(Model.Section.ViewAllText ?? "All brands")</a>
+        }
+    </div>
+    <div class="lw-brand-grid lw-brand-grid-screen hp-grid">
+        @foreach (var brand in brands)
+        {
+            var bg = brand.BannerUrl ?? brand.LogoUrl;
+            var hasMedia = !string.IsNullOrWhiteSpace(bg);
+            <a class="lw-brand-tile @(hasMedia ? "has-media" : null)"
+               asp-controller="Brand"
+               asp-action="Details"
+               asp-route-slug="@brand.Slug"
+               style="@(hasMedia ? $"--lw-brand-bg: url('{bg}')" : null)">
+                @if (hasMedia)
+                {
+                    <span class="lw-brand-tile-media" aria-hidden="true"></span>
+                }
+                <span class="lw-brand-tile-name">@brand.Name</span>
+            </a>
+        }
+    </div>
+</section>

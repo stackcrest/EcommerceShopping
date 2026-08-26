@@ -1,0 +1,51 @@
+@model PagedResult<OrderDto>
+@{
+    ViewData["Title"] = "Invoices";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Invoices</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>Invoices</span></div>
+    </div>
+</div>
+<div class="admin-card">
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr><th>Order</th><th>User</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            @if (Model?.Items != null)
+            {
+                foreach (var o in Model.Items)
+                {
+                    <tr>
+                        <td class="admin-fw-medium">@o.OrderNumber</td>
+                        <td><code>@o.UserId</code></td>
+                        <td>@o.TotalAmount.ToString("N2")</td>
+                        <td>@o.PaymentMethod / @o.PaymentStatus</td>
+                        <td><span class="admin-badge secondary">@o.Status</span></td>
+                        <td>@o.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <a asp-action="Download" asp-route-orderId="@o.Id" class="admin-btn admin-btn-outline admin-btn-sm">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            @if (Model?.Items == null || !Model.Items.Any())
+            {
+                <tr><td colspan="7" class="admin-text-muted text-center" style="padding:2rem">No orders yet.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+@if (Model != null && Model.TotalPages > 1)
+{
+    <div class="admin-d-flex admin-gap-1 admin-mt-3">
+        @for (var p = 1; p <= Model.TotalPages; p++)
+        {
+            <a asp-action="Index" asp-route-page="@p" class="admin-btn admin-btn-sm @(p == Model.Page ? "admin-btn-primary" : "admin-btn-outline")">@p</a>
+        }
+    </div>
+}

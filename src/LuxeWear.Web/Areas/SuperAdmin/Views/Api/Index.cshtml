@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "API Management";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">API Management</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><span>API</span></div>
+    </div>
+</div>
+<div class="admin-alert admin-alert-info admin-mb-3">
+    <i class="bi bi-plug"></i>
+    <div>Read-only summary of JWT configuration for the LuxeWear API. Rotate secrets via configuration / Key Vault — not this UI.</div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">JWT settings</h3></div>
+            <div class="admin-card-body">
+                <p><strong>Issuer:</strong> @ViewBag.Issuer</p>
+                <p><strong>Audience:</strong> @ViewBag.Audience</p>
+                <p><strong>Token lifetime:</strong> @ViewBag.DurationInMinutes minutes</p>
+                <p><strong>Signing key:</strong> @(ViewBag.KeyConfigured == true ? "Configured" : "Missing")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Documentation</h3></div>
+            <div class="admin-card-body">
+                <p>OpenAPI / Swagger is served by the API host.</p>
+                <p><code>@ViewBag.ApiDocsPath</code></p>
+                <p class="admin-text-muted">Typical base: @ViewBag.ApiBaseHint</p>
+                <a href="@ViewBag.ApiDocsPath" target="_blank" class="admin-btn admin-btn-outline"><i class="bi bi-box-arrow-up-right"></i> Open Swagger</a>
+            </div>
+        </div>
+    </div>
+</div>

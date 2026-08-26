@@ -1,0 +1,37 @@
+@model CmsPageDto
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Create Page" : "Edit Page";
+}
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">@ViewData["Title"]</h2>
+        <div class="admin-breadcrumb"><a href="/SuperAdmin">Home</a><span>/</span><a asp-action="Index">CMS</a><span>/</span><span>Page</span></div>
+    </div>
+</div>
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <div class="admin-form-row">
+                <div class="admin-form-group"><label class="admin-form-label">Title</label><input class="admin-form-control" asp-for="Title" required /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Slug</label><input class="admin-form-control" asp-for="Slug" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Template</label><input class="admin-form-control" asp-for="Template" placeholder="default" /></div>
+                <div class="admin-form-group" style="flex:100%"><label class="admin-form-label">Content (HTML)</label><textarea class="admin-form-control" asp-for="Content" rows="12"></textarea></div>
+                <div class="admin-form-group"><label class="admin-form-label">Meta Title</label><input class="admin-form-control" asp-for="MetaTitle" /></div>
+                <div class="admin-form-group"><label class="admin-form-label">Meta Description</label><input class="admin-form-control" asp-for="MetaDescription" /></div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Published</label>
+                    <select class="admin-form-control admin-form-select" asp-for="IsPublished">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-body" style="border-top:1px solid var(--admin-border)">
+            <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+            <a asp-action="Index" class="admin-btn admin-btn-outline">Cancel</a>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,63 @@
+@model List<ProductDetailDto>
+@{
+    ViewData["Title"] = "Compare";
+}
+<section class="lw-page">
+    <h1>Compare</h1>
+    @if (!Model.Any())
+    {
+        <p>Add up to four pieces from product pages.</p>
+    }
+    else
+    {
+        <div style="overflow-x:auto">
+            <table class="lw-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        @foreach (var p in Model)
+                        {
+                            <th>@p.Name</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Price</td>
+                        @foreach (var p in Model)
+                        {
+                            <td>₹@p.EffectivePrice.ToString("N0")</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Brand</td>
+                        @foreach (var p in Model)
+                        {
+                            <td>@p.BrandName</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Material</td>
+                        @foreach (var p in Model)
+                        {
+                            <td>@(p.Material ?? "—")</td>
+                        }
+                    </tr>
+                    <tr>
+                        <td></td>
+                        @foreach (var p in Model)
+                        {
+                            <td>
+                                <form asp-action="Remove" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@p.Id" />
+                                    <button class="lw-text-link" type="submit">Remove</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
